@@ -1,0 +1,208 @@
+﻿================================================================================
+NEWGEN SCHOOL — YAGONA TA’LIM, IOT, AI VA IQTISODIYOT EKOTIZIMI
+LOYIHA TUZILISHI, PAPKALAR, KODLAR VA BARCHA FUNKSIYALAR BO‘YICHA MA’LUMOTNOMA
+================================================================================
+
+1. UMUMIY ARXITEKTURA VA TEXNOLOGIYALAR
+--------------------------------------------------------------------------------
+- Freymvork: React 19 (Vite 8) + sof JavaScript (.js, .jsx).
+- TypeScript (.ts / .tsx) umuman ishlatilmagan.
+- Uslub: Tailwind CSS v4 + Cyberpunk-Clean EdTech dizayni (yorug‘ va tungi rejim).
+- Stikerlar: Oddiy matnli emojilar o‘rniga maxsus SVG va CSS bilan chizilgan
+  qalin konturli <Sticker /> komponenti ishlatilgan.
+- O‘rnatilgan Animatsiya Kutubxonalari:
+  1) Motion (motion/react) — sahifa o‘tishlari, kartochka animatsiyalari.
+  2) GSAP (gsap va @gsap/react) — HeroBanner kirish effekti va ESP32 jonli ekvalayzeri.
+  3) React Spring (@react-spring/web) — EduCoin, Eco-daraxt va hisoblagich raqamlarini silliq oshirish.
+  4) Lottie React (lottie-react) — AI Brain, Eco Pulse va IoT Radar vektor animatsiyalari (100% oflayn).
+- O‘rnatilgan Zamonaviy UI Kutubxonalari:
+  1) shadcn/ui uslubidagi JSX komponentlar (@radix-ui/react-tabs, cva, clsx, tailwind-merge).
+  2) Mantine (@mantine/core, @mantine/hooks) — RingProgress, Progress va tema boshqaruvi.
+  3) HeroUI (@heroui/react) — zamonaviy Switch boshqaruv elementlari.
+  4) Lucide React — barcha vektor piktogrammalar (ikonkalar).
+
+
+2. PAPKALAR VA HAR BIR FAYLDAGI KOD TAVSIFI
+--------------------------------------------------------------------------------
+Loyiha ildizi: NewGenSchool/
+├── index.html
+│   Asosiy HTML shablon (o‘zbek tilidagi sarlavha va #root konteyneri).
+├── package.json
+│   O‘rnatilgan barcha paketlar va skriptlar (dev, build, lint, preview).
+├── vite.config.js
+│   Vite va Tailwind CSS v4 plagini sozlamalari.
+├── eslint.config.js
+│   JS/JSX kod sifati va React Hooks qoidalari.
+├── MALUMOTNOMA.txt
+│   Ushbu to‘liq ma’lumotnoma fayli.
+│
+└── src/
+    ├── main.jsx
+    │   Ilova kirish nuqtasi: MantineProvider bilan o‘ralgan App komponentini render qiladi.
+    ├── index.css
+    │   Tailwind CSS v4, Mantine CSS, HeroUI CSS va maxsus animatsiyalar (@keyframes).
+    ├── App.jsx
+    │   Asosiy qobiq (AppShell): rol tanlanmagan bo‘lsa RoleSelector va LoginModal ni,
+    │   kirilgandan keyin esa Sidebar, Navbar, DashboardRouter va Toast ni ko‘rsatadi.
+    │
+    ├── lib/
+    │   └── utils.js
+    │       shadcn/ui uslubida CSS klasslarini birlashtiruvchi cn() funksiyasi.
+    │
+    ├── utils/
+    │   ├── audioHelper.js
+    │   │   Web Audio API (sirena, suv tomchisi, muvaffaqiyat akkordi, ogohlantirish)
+    │   │   va Web Speech API (speakUzbek — o‘zbekcha matnni ovozda o‘qish) funksiyalari.
+    │   └── formatters.js
+    │       EduCoin, so‘m va vaqt formatlash yordamchi funksiyalari.
+    │
+    ├── data/
+    │   ├── mockData.js
+    │   │   Barcha 6 ta rol profillari, ESP32 audio signallari, tartib buzish holatlari,
+    │   │   Anonim SOS arxivi, Tovushsiz Shivir, Market mahsulotlari, Aqlli Bufet taomlari,
+    │   │   Eco-Ranking jadvali, chiqindi parchalanish muddatlari, virtual sinf jihozlari,
+    │   │   kasb yo‘nalishlari, dars jadvali, 9-A sinf o‘quvchilari, ota-ona chati,
+    │   │   psixolog rejalari, moliyaviy tranzaksiyalar, audit jurnali va o‘zbekcha imlo qoidalari.
+    │   └── lottieAnimations.js
+    │       Tashqi internetsiz ishlovchi 3 ta Lottie JSON animatsiyasi (IoT Radar, Eco Pulse, AI Brain).
+    │
+    ├── api/
+    │   └── api.js
+    │       Backendga (Node.js/Python/Go) ulanish uchun tayyor HTTP mijoz (Auth, IoT, Discipline,
+    │       StudyAI, Eco, Market). Backend bo‘lmasa avtomatik Mock rejimda ishlaydi.
+    │
+    ├── context/
+    │   └── AppContext.jsx
+    │       Butun ekotizimning real vaqtdagi markaziy holati (State):
+    │       - Rollar, bo‘limlar, dark/light rejim.
+    │       - EduCoin hamyoni, savat, bufet buyurtmalari va moliyaviy tranzaksiyalar tarixi.
+    │       - Har 4 soniyada yangilanuvchi ESP32 sensorlar (shovqin dB, CO2, suv sizishi, harorat).
+    │       - ESP32 audio ogohlantirishlarni ijro etish va yopish.
+    │       - Tartib buzuvchilar ustida amallar (suhbat, ota-onaga xabar, nazorat, Super Adminga biriktirish).
+    │       - Anonim Anti-Bulling SOS yuborish va Psixolog profilaktika rejalari.
+    │       - Tovushsiz Shivir hisoblagichi, Eco-Tree o‘sishi va sinflararo Eco-Ranking.
+    │       - Ota-ona chati, virtual sinf jihozlari va Super Admin RBAC ruxsatlar matritsasi.
+    │
+    └── components/
+        ├── DashboardRouter.jsx
+        │   Foydalanuvchi roliga (O‘quvchi, Ota-ona, Ustoz, Psixolog, Zavuch, Direktor)
+        │   qarab tegishli menyu va modullarni dinamik yo‘naltiruvchi router.
+        │
+        ├── ui/
+        │   ├── Button.jsx — CVA va Tailwind yordamida yaratilgan shadcn-uslubidagi tugma.
+        │   └── Tabs.jsx — Radix UI asosidagi interaktiv tablar (StudyHub uchun).
+        │
+        ├── common/
+        │   ├── Sticker.jsx — Qalin konturli va soyali "Sticker Badge" komponenti (emoji o‘rnida).
+        │   ├── MetricCard.jsx — Ko‘rsatkich kartochkalari.
+        │   ├── Panel.jsx — Modullar uchun standart konteyner panel.
+        │   ├── Modal.jsx — Qalqib chiquvchi oyna.
+        │   ├── Toast.jsx — Pastki o‘ng burchakdagi jonli bildirishnomalar.
+        │   ├── AnimatedCounter.jsx — React Spring bilan silliq o‘suvchi raqamlar.
+        │   └── LottieBadge.jsx — Lottie JSON animatsiyalari uchun komponent.
+        │
+        ├── auth/
+        │   ├── RoleSelector.jsx — Kirish ekrani: 3 ta katta stikerli karta (O‘quvchi, Ota-ona, Maktab jamoasi)
+        │   │   va Maktab jamoasi ichida Ustoz, Psixolog, Zavuch (SUPER ADMIN), Direktor (SUPER ADMIN) tanlovi.
+        │   └── LoginModal.jsx — Rol uchun demo/haqiqiy login va parol oynasi.
+        │
+        ├── layout/
+        │   ├── Navbar.jsx — Yuqori panel: EduCoin hisoblagich, Tungi rejim, Bildirishnomalar, Profil.
+        │   ├── Sidebar.jsx — Chap menyu: har bir rol uchun alohida menyu bandlari (Super Adminda barcha modullar).
+        │   └── HeroBanner.jsx — GSAP animatsiyali rolga mos salomlashish va ESP32 tezkor ko‘rsatkichlari.
+        │
+        └── modules/
+            ├── study/
+            │   ├── StudyHub.jsx — Barcha AI o‘quv vositalarini birlashtiruvchi markaz.
+            │   ├── SocratesAI.jsx — Tayyor javob bermasdan yo‘naltiruvchi savol beradigan Sokrat AI.
+            │   ├── KhwarizmiAI.jsx — Tarixiy alloma uslubida fanlarni tushuntiruvchi Al-Xorazmiy AI.
+            │   ├── UzbekEditorAI.jsx — Oflayn rejimda o‘zbekcha imlo va uslubni tuzatuvchi AI Muharrir.
+            │   ├── SilentWhisper.jsx — O‘quvchilar uchun anonim "Tushunmadim / Sekinroq" signallari.
+            │   └── QuizGenerator.jsx — Ustozlar uchun mavzu bo‘yicha tezkor interaktiv test yaratuvchi.
+            │
+            ├── inclusive/
+            │   └── InclusiveBridge.jsx — Jonli veb-kamera / AI simulyatsiya, Surdo-tarjimon (Web Speech),
+            │       Ovozli Kamera (OCR) va Qomat (Skolioz) nazorati (Mantine RingProgress bilan).
+            │
+            ├── eco/
+            │   └── EcoIoTHub.jsx — Shazam-Chiqindi (chirish muddati + EduCoin), 100% ga o‘suvchi
+            │       Hissiyotli Sinf Daraxti (SVG + Lottie) va Sinflararo Eco-Ranking jadvali.
+            │
+            ├── iot/
+            │   └── ESP32Monitor.jsx — Real vaqtdagi shovqin (dB), CO2, suv sizishi, harorat datchiklari,
+            │       GSAP ekvalayzeri hamda Zavuch/Direktor/Psixolog uchun "Eshitish / Audio ogohlantirish" paneli.
+            │
+            ├── discipline/
+            │   └── DisciplineSOSCenter.jsx — Dars qilmayotgan, jim o‘tirmayotgan yoki bezorilik qilayotgan
+            │       o‘quvchilar oqimi (Suhbat, Ota-onaga xabar, Nazoratga olish, Super Adminga biriktirish),
+            │       Anonim Anti-Bulling SOS qutisi va Psixolog profilaktika rejasi.
+            │
+            ├── safety/
+            │   └── SafeHealthPanel.jsx — 5 soniyalik ovozdan bio-tashxis simulyatsiyasi va maxfiy SOS yuborish.
+            │
+            ├── market/
+            │   ├── NewGenMarket.jsx — O‘quvchilar qo‘l mehnati bozori, savat, EduCoin/Payme/Click to‘lovi
+            │   │   va "Yangi qo‘l mehnati mahsuloti qo‘shish" formasi.
+            │   └── SmartBuffet.jsx — Tanaffus uchun navbatsiz oldindan buyurtma va chipta kodi (BUF-XXXX).
+            │
+            ├── virtual/
+            │   └── VirtualClassroomCareer.jsx — EduCoin evaziga bezatiladigan interaktiv Virtual Sinf xonasi
+            │       va qiziqish slayderlari asosida hisoblanuvchi Kasb Skauti.
+            │
+            └── roles/
+                ├── ParentPortal.jsx — Ota-ona: davomat, jadval, qomat/salomatlik, xaridlar va Ustoz/Psixolog chati.
+                ├── TeacherMonitoring.jsx — Ustoz: 9-A sinf o‘quvchilari faolligi, +EC rag‘bat va Psixologga signal.
+                └── SuperAdminConsole.jsx — Direktor & Zavuch: moliyaviy EduCoin aylanmasi, HeroUI Switch bilan
+                    foydalanuvchi rollari huquqlari (RBAC) va tizim xavfsizlik jurnali.
+
+
+3. ROLLAR BO‘YICHA IMKONIYATLAR XARITASI
+--------------------------------------------------------------------------------
+- O‘quvchi: Darslar, Sokrat/Al-Xorazmiy/O‘zbekcha Muharrir, Tovushsiz Shivir,
+  Kamera & Surdo/OCR/Qomat, Shazam-Chiqindi & Sinf Daraxti, NewGen Market & Aqlli Bufet,
+  Virtual Sinf & Kasb Skauti, 5-soniyalik Bio-tashxis & Anonim SOS.
+- Ota-ona: Farzand davomati va dars jadvali, skolioz/salomatlik indeksi, EduCoin xarajatlari,
+  Ustoz va Psixolog bilan to‘g‘ridan-to‘g‘ri chat.
+- Ustoz: Sinf monitoringi, Tovushsiz Shivir jonli oqimi, AI Test generatori, dars jadvali,
+  sinfga tegishli ESP32 shovqin ogohlantirishlari va intizom signalini yuborish.
+- Psixolog: Anonim Anti-Bulling SOS xabarlari, ESP32 koridor shovqin/janjal audio monitori,
+  tartib buzuvchilar ro‘yxati va profilaktik suhbat/reja tuzish.
+- Zavuch va Direktor (SUPER ADMIN): Maktab bo‘yicha 100% nazorat — barcha sinflar, barcha modullar,
+  ESP32 real vaqtdagi sensor va ovoz oqimi, bezorilarni Psixolog/Direktorga avtomatik biriktirish,
+  Eco-Ranking boshqaruvi, moliyaviy EduCoin aylanmasi, tizim auditi va rollar ruxsatlarini boshqarish.
+================================================================================
+
+4. TEKSHIRUV VA AMALDAGI IZOHLAR
+--------------------------------------------------------------------------------
+- 2026-11-29 kuni ishlab chiqarish buildi va ESLint tekshiruvi bajarildi: ikkalasi ham muvaffaqiyatli.
+- SuperAdminConsole.jsx dagi rol huquqlari boshqaruvi HeroUI Switch o'rniga HTML checkbox va Tailwind bilan ishlaydi. Bu boshqaruv klaviatura va ekran o'quvchi uchun ham belgilangan; HeroUI paketidagi topilmagan @react-aria/utils buildni to'xtatgani sababli almashtirildi.
+- index.css da HeroUI uslublari import qilinmaydi. HeroUI hozir interfeysda ishlatilmaydi; loyiha paketlar ro'yxatida qolgan bo'lishi mumkin.
+- Build natijasida Lottie vendor kodi eval va katta JavaScript chunk haqida ogohlantirish beradi. Build muvaffaqiyatli; hozir bundling lazy-load bo'linmalariga ajratilmagan.
+- Audio ko'rinishi ESP32Monitor.jsx da rol bo'yicha ajratilgan: Direktor, Zavuch va Psixolog barcha signallarni, Ustoz esa faqat o'z sinfiga tegishli signallarni ko'radi. O'quvchi va ota-onaga audio oqimi ko'rsatilmaydi.
+- AI, ESP32, OCR, bio-tashxis, to'lov, kamera va xabar jo'natish imkoniyatlarining ayrimlari demo/simulyatsiya sifatida ishlaydi. Haqiqiy backend, ESP32 qurilmasi yoki to'lov provayderi ulanmagan; api/api.js backendga ulash uchun boshlang'ich mijozdir.
+- Kod bazasida .ts va .tsx fayllar yo'q. Emoji tekshiruvida src ichida oddiy emoji belgilar topilmadi.
+- Tekshiruv buyruqlari: npm run build va npm run lint.
+
+5. YANGI TUZATISHLAR
+--------------------------------------------------------------------------------
+- Super Admin rollar ruxsatlari uchun qo'shimcha paketga bog'liq bo'lmagan, holat bilan boshqariladigan switch qo'shildi. O'zgartirishlar AppContext.jsx dagi toggleRolePermission orqali audit jurnaliga yoziladi.
+- Lintdagi ishlatilmaydigan React va ikonka importlari tozalandi.
+- HeroUI CSS importi olib tashlandi, chunki sahifalarda undan foydalanilmaydi.
+================================================================================
+
+6. SO‘NGGI QO‘SHIMCHALAR: EDUCOIN VA SAYT YOZUVLARI
+--------------------------------------------------------------------------------
+- src/components/modules/roles/CoinManagement.jsx: Maktab jamoasi uchun alohida EduCoin boshqaruv oynasi. O‘quvchini tanlash, sabab yozish, 1–10 000 EC qo‘shish yoki ayirish, qidirish va sinf hamyonlarini CSV ko‘rinishida yuklab olish mumkin.
+- src/context/AppContext.jsx: EduCoin boshqaruvi faqat Ustoz, Psixolog, Zavuch va Direktor rollariga ruxsat etiladi. 9-A demo ro‘yxatidagi 6 o‘quvchining hamyonlari yuritiladi. Yetarli balans bo‘lmasa ayirish rad etiladi. Har bir o‘zgarish moliyaviy tranzaksiya va Super Admin audit jurnaliga yoziladi.
+- Hamyon balanslari va tranzaksiya tarixi shu brauzer qurilmasidagi localStorage da saqlanadi. Brauzer xotirasi o‘chirilsa yoki boshqa qurilma ishlatilsa, haqiqiy serverga sinxronlash bo‘lmaydi. Hozircha bu demo ma’lumotlar.
+- src/components/layout/Sidebar.jsx va src/components/DashboardRouter.jsx: EduCoin boshqaruvi maktab jamoasining barcha to‘rt roli menyusiga qo‘shildi.
+- src/components/common/UzbekOrthography.jsx va src/utils/uzbekText.js: Sayt matni, dinamik bildirishnomalar va ovozli o‘qishdagi buzilgan UTF-8 belgilarini tiklaydi. Ş/ş, Ç/ç, Ğ/ğ va Ö/ö ko‘rinishlari alohida harf namunalarida ishlatiladi; oddiy o‘zbekcha so‘zlarning imlosi saqlanadi.
+- Bu transliteratsiya foydalanuvchi kiritgan matn va ichki ma’lumotlarni saqlashdan oldin o‘zgartirmaydi. Faqat ekranda ko‘rsatadi.
+================================================================================
+
+7. MATN IMLOSI VA KODLASH TUZATISHLARI
+--------------------------------------------------------------------------------
+- UzbekOrthography va utils/uzbekText.js saytda ko‘rinadigan matn va ovozli xabarlardagi UTF-8 buzilishlarini tiklaydi.
+- Maxsus harf shakllari faqat alohida harf namunalarida almashtiriladi. Oddiy o‘zbekcha so‘zlar standart imloda qoladi.
+- UzbekEditorAI matni soddalashtirildi, boshlang‘ich namuna imlo jihatdan to‘g‘rilandi. Tuzatish natijasi matn maydoniga qo‘llanganda ham buzilgan belgilar qaytmaydi.
+================================================================================
