@@ -257,7 +257,7 @@ Cheklov: o‘quvchi va ota-ona loginlari hozircha frontend demo hisoblanadi. Haq
 12. ELEVENLABS TTS VA OVOZLI O'QISH INTEGRATSIYASI — 2026-12-17
 --------------------------------------------------------------------------------
 - src/api/api.js (StudyAIAPI.synthesizeSpeech): JWT token mavjud bo'lganda backenddagi POST /api/v1/ai/tts endpointidan ElevenLabs audio/mpeg oqimini oladi.
-- src/utils/audioHelper.js (speakUzbek, stopSpeaking): Barcha ovozli o'qish chaqiruvlari avval backend ElevenLabs TTS orqali ovoz chiqaradi; token bo'lmasa yoki backend/ElevenLabs xatosi yuz bersa avtomatik brauzerning Web Speech API (speechSynthesis) zaxirasiga o'tadi. ElevenLabs API kaliti frontend kodiga yozilmagan.
+- src/utils/audioHelper.js (speakUzbek, stopSpeaking, prepareUzbekSpeechText): Barcha ovozli o'qish chaqiruvlari avval o'zbekcha matn va birliklarni (dB, CO2, °C, %, o'/g' belgilari) talaffuzga moslab backend ElevenLabs TTS (yigit ovozi, eleven_v3) orqali ovoz chiqaradi; token bo'lmasa yoki backend/ElevenLabs xatosi yuz bersa avtomatik brauzerning Web Speech API (speechSynthesis) zaxirasiga o'tadi. ElevenLabs API kaliti frontend kodiga yozilmagan.
 - Ulangan barcha ovozli modullar:
   * InclusiveBridge.jsx: Surdo-tarjimon, Ovozli Kamera (OCR), Qomat (Skolioz) ogohlantirishi va kamera pastki ovoz tugmasi (ELEVENLABS TTS belgisi yangilandi).
   * AppContext.jsx (playAudioStream): ESP32 shovqin va audio ogohlantirishlarini ovozda o'qish.

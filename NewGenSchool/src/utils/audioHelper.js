@@ -76,6 +76,19 @@ async function playElevenLabsOrFallback(cleanText, requestId, onEndCallback) {
   }
 }
 
+function prepareUzbekSpeechText(text) {
+  return repairMojibake(String(text || ''))
+    .replace(/(\d+(?:[.,]\d+)?)\s*dB\b/gi, '$1 detsibel')
+    .replace(/CO₂|CO2/g, 'karbonat angidrid')
+    .replace(/(\d+(?:[.,]\d+)?)\s*°C/g, '$1 gradus Selsiy')
+    .replace(/(\d+(?:[.,]\d+)?)\s*%/g, '$1 foiz')
+    .replace(/([gGoO])[‘’ʻʼ\u02BB]/g, "$1'")
+    .replace(/[·—–]/g, ', ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 5000);
+}
+
 // ElevenLabs TTS (backend /ai/tts) va brauzer Web Speech API zaxirasi bilan ovozda o'qish
 export function stopSpeaking() {
   speechRequestId += 1;
@@ -88,7 +101,7 @@ export function speakUzbek(text, onEndCallback = null) {
   cleanupAudio();
   if ('speechSynthesis' in window) window.speechSynthesis.cancel();
 
-  const cleanText = repairMojibake(String(text || '')).trim().slice(0, 5000);
+  const cleanText = prepareUzbekSpeechText(text);
   if (!cleanText) {
     if (onEndCallback) onEndCallback();
     return false;
