@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import Sticker from '../../common/Sticker';
-import { Send, Bot, User, HelpCircle } from 'lucide-react';
+import { Send, Bot, User, HelpCircle, Volume2 } from 'lucide-react';
 import LottieBadge from '../../common/LottieBadge';
 import { aiBrainAnimation } from '../../../data/lottieAnimations.js';
 import { useApp } from '../../../context/AppContext';
 import { StudyAIAPI } from '../../../api/api.js';
+import { speakUzbek } from '../../../utils/audioHelper.js';
 
 export default function SocratesAI() {
   const { notify } = useApp();
@@ -117,7 +118,18 @@ export default function SocratesAI() {
                   : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border-slate-200 dark:border-slate-700 shadow-sm rounded-tl-none'
               }`}
             >
-              {msg.text}
+              <p>{msg.text}</p>
+              {msg.sender === 'ai' && (
+                <button
+                  type="button"
+                  onClick={() => speakUzbek(msg.text)}
+                  className="mt-2 inline-flex items-center gap-1 rounded-lg bg-purple-50 dark:bg-purple-950/50 px-2 py-1 text-[11px] font-bold text-purple-700 dark:text-purple-300 hover:bg-purple-100"
+                  title="Ovozda eshitish"
+                >
+                  <Volume2 size={13} />
+                  <span>Ovozda eshitish</span>
+                </button>
+              )}
             </div>
           </div>
         ))}

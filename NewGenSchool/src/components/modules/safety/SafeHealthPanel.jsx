@@ -3,8 +3,9 @@ import { motion } from 'motion/react';
 import { Progress } from '@mantine/core';
 import Sticker from '../../common/Sticker';
 import Panel from '../../common/Panel';
-import { HeartPulse, Mic, ShieldAlert, Lock, CheckCircle2, Send } from 'lucide-react';
+import { HeartPulse, Mic, ShieldAlert, Lock, CheckCircle2, Send, Volume2 } from 'lucide-react';
 import { useApp } from '../../../context/AppContext';
+import { speakUzbek } from '../../../utils/audioHelper.js';
 
 export default function SafeHealthPanel() {
   const { sendAnonymousSOS, notify } = useApp();
@@ -46,6 +47,7 @@ export default function SafeHealthPanel() {
             throatRisk: 'Shamollash alomati yoвЂq',
             advice: 'Ovozingiz tiniq, nafas ritmi barqaror. Darslarda faol qatnashishingiz mumkin.'
           });
+          speakUzbek('Ovozingiz tiniq, nafas ritmi barqaror. Darslarda faol qatnashishingiz mumkin.');
           notify('5 soniyalik Ovozdan Bio-Tashxis muvaffaqiyatli yakunlandi!', 'success');
           return 0;
         }
@@ -150,6 +152,14 @@ export default function SafeHealthPanel() {
               <p className="text-xs text-slate-600 dark:text-slate-300 font-medium">
                 {healthReport.advice}
               </p>
+              <button
+                type="button"
+                onClick={() => speakUzbek(healthReport.advice)}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 px-3 py-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100"
+              >
+                <Volume2 size={14} />
+                <span>Natijani ovozda eshitish</span>
+              </button>
             </div>
           )}
         </div>

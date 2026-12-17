@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import Sticker from '../../common/Sticker';
-import { BrainCircuit, Sparkles, Copy, Check } from 'lucide-react';
+import { BrainCircuit, Sparkles, Copy, Check, Volume2 } from 'lucide-react';
 import { useApp } from '../../../context/AppContext';
 import { StudyAIAPI } from '../../../api/api.js';
+import { speakUzbek } from '../../../utils/audioHelper.js';
 
 export default function QuizGenerator() {
   const { notify } = useApp();
@@ -163,13 +164,23 @@ export default function QuizGenerator() {
                   key={q.id}
                   className="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700/80"
                 >
-                  <div className="flex items-start gap-2.5 mb-3">
-                    <span className="w-6 h-6 rounded-lg bg-purple-600 text-white font-black text-xs flex items-center justify-center shrink-0">
-                      {qIndex + 1}
-                    </span>
-                    <h5 className="font-extrabold text-sm text-slate-900 dark:text-white">
-                      {q.question}
-                    </h5>
+                  <div className="flex items-start justify-between gap-2.5 mb-3">
+                    <div className="flex items-start gap-2.5">
+                      <span className="w-6 h-6 rounded-lg bg-purple-600 text-white font-black text-xs flex items-center justify-center shrink-0">
+                        {qIndex + 1}
+                      </span>
+                      <h5 className="font-extrabold text-sm text-slate-900 dark:text-white">
+                        {q.question}
+                      </h5>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => speakUzbek(`${qIndex + 1}-savol. ${q.question}`)}
+                      className="p-1.5 rounded-lg bg-purple-50 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300 hover:bg-purple-100 shrink-0"
+                      title="Savolni ovozda eshitish"
+                    >
+                      <Volume2 size={14} />
+                    </button>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -205,8 +216,16 @@ export default function QuizGenerator() {
                   </div>
 
                   {isAnswered && (
-                    <div className="mt-3 p-3 bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800 rounded-lg text-xs text-purple-900 dark:text-purple-200 font-medium">
-                      <b>AI Izohi:</b> {q.explanation}
+                    <div className="mt-3 p-3 bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800 rounded-lg text-xs text-purple-900 dark:text-purple-200 font-medium flex items-start justify-between gap-2">
+                      <span><b>AI Izohi:</b> {q.explanation}</span>
+                      <button
+                        type="button"
+                        onClick={() => speakUzbek(q.explanation)}
+                        className="p-1 rounded-md bg-white/80 dark:bg-slate-800 text-purple-700 dark:text-purple-300 hover:bg-white shrink-0"
+                        title="Izohni ovozda eshitish"
+                      >
+                        <Volume2 size={13} />
+                      </button>
                     </div>
                   )}
                 </div>

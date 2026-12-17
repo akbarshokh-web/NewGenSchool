@@ -77,12 +77,18 @@ async function playElevenLabsOrFallback(cleanText, requestId, onEndCallback) {
 }
 
 // ElevenLabs TTS (backend /ai/tts) va brauzer Web Speech API zaxirasi bilan ovozda o'qish
+export function stopSpeaking() {
+  speechRequestId += 1;
+  cleanupAudio();
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+}
+
 export function speakUzbek(text, onEndCallback = null) {
   const requestId = ++speechRequestId;
   cleanupAudio();
   if ('speechSynthesis' in window) window.speechSynthesis.cancel();
 
-  const cleanText = repairMojibake(String(text || '')).trim();
+  const cleanText = repairMojibake(String(text || '')).trim().slice(0, 5000);
   if (!cleanText) {
     if (onEndCallback) onEndCallback();
     return false;

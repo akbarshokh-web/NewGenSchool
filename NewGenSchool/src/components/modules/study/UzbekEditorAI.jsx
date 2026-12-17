@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { CheckCircle2, FileEdit, LoaderCircle, RotateCcw, Sparkles } from 'lucide-react';
+import { CheckCircle2, FileEdit, LoaderCircle, RotateCcw, Sparkles, Volume2 } from 'lucide-react';
 import Sticker from '../../common/Sticker';
 import { useApp } from '../../../context/AppContext';
 import { StudyAIAPI } from '../../../api/api.js';
+import { speakUzbek } from '../../../utils/audioHelper.js';
 
 export default function UzbekEditorAI() {
   const { notify } = useApp();
@@ -36,6 +37,6 @@ export default function UzbekEditorAI() {
         <button type="button" onClick={() => { setText(''); setCorrectedText(''); }} className="inline-flex items-center gap-2 rounded-xl bg-slate-100 px-3 py-2.5 text-xs font-bold dark:bg-slate-800"><RotateCcw size={14} /> Tozalash</button>
       </div>
     </div>
-    {correctedText && <div className="rounded-2xl border-2 border-emerald-300 bg-white p-4 dark:border-emerald-800 dark:bg-slate-900"><div className="mb-3 flex items-center gap-2"><CheckCircle2 size={18} className="text-emerald-600" /><h4 className="text-sm font-black">Gemini taklif qilgan matn</h4></div><p className="whitespace-pre-wrap rounded-xl bg-slate-50 p-3 text-sm dark:bg-slate-800">{correctedText}</p><button type="button" onClick={() => setText(correctedText)} className="mt-3 rounded-xl bg-purple-600 px-4 py-2.5 text-xs font-extrabold text-white">Tahrirni matnga qo‘llash</button></div>}
+    {correctedText && <div className="rounded-2xl border-2 border-emerald-300 bg-white p-4 dark:border-emerald-800 dark:bg-slate-900"><div className="mb-3 flex items-center gap-2"><CheckCircle2 size={18} className="text-emerald-600" /><h4 className="text-sm font-black">Gemini taklif qilgan matn</h4></div><p className="whitespace-pre-wrap rounded-xl bg-slate-50 p-3 text-sm dark:bg-slate-800">{correctedText}</p><div className="mt-3 flex flex-wrap gap-2"><button type="button" onClick={() => setText(correctedText)} className="rounded-xl bg-purple-600 px-4 py-2.5 text-xs font-extrabold text-white">Tahrirni matnga qo‘llash</button><button type="button" onClick={() => speakUzbek(correctedText)} className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-extrabold text-white"><Volume2 size={15} /><span>Ovozda eshitish</span></button></div></div>}
   </div>;
 }

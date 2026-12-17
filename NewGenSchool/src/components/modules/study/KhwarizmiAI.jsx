@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import Sticker from '../../common/Sticker';
-import { Send, Scroll, User } from 'lucide-react';
+import { Send, Scroll, User, Volume2 } from 'lucide-react';
 import { StudyAIAPI } from '../../../api/api.js';
+import { speakUzbek } from '../../../utils/audioHelper.js';
 
 export default function KhwarizmiAI() {
   const [messages, setMessages] = useState([
@@ -97,7 +98,18 @@ export default function KhwarizmiAI() {
                   : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border-amber-200 dark:border-amber-900/50 shadow-sm rounded-tl-none'
               }`}
             >
-              {msg.text}
+              <p>{msg.text}</p>
+              {msg.sender === 'ai' && (
+                <button
+                  type="button"
+                  onClick={() => speakUzbek(msg.text)}
+                  className="mt-2 inline-flex items-center gap-1 rounded-lg bg-amber-50 dark:bg-amber-950/50 px-2 py-1 text-[11px] font-bold text-amber-800 dark:text-amber-300 hover:bg-amber-100"
+                  title="Ovozda eshitish"
+                >
+                  <Volume2 size={13} />
+                  <span>Ovozda eshitish</span>
+                </button>
+              )}
             </div>
           </div>
         ))}

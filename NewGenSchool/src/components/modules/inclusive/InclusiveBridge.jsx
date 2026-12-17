@@ -232,7 +232,7 @@ export default function InclusiveBridge() {
                   <h4 className="font-black text-sm text-slate-900 dark:text-white">
                     Imo-ishoralarni ovozga aylantirish
                   </h4>
-                  <Sticker tone="mint" size="sm">WEB SPEECH UZ</Sticker>
+                  <Sticker tone="mint" size="sm">ELEVENLABS TTS</Sticker>
                 </div>
                 <p className="text-xs text-slate-500 font-medium">
                   Eshitish va nutqida nuqsoni bor oвЂquvchilar uchun imo-ishoralarni darhol matn va oвЂzbekcha ovozga oвЂgiradi.

@@ -4,6 +4,7 @@ import Panel from '../../common/Panel';
 import Sticker from '../../common/Sticker';
 import { IoTAPI } from '../../../api/api.js';
 import { useApp } from '../../../context/AppContext';
+import { speakUzbek } from '../../../utils/audioHelper.js';
 
 export default function ESP32Monitor() {
   const { notify } = useApp();
@@ -49,7 +50,18 @@ export default function ESP32Monitor() {
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {metrics.map(({ label, value, icon: Icon }) => <div key={label} className="rounded-xl border border-slate-200 p-4 dark:border-slate-700"><div className="flex items-center gap-2 text-xs font-bold text-slate-500"><Icon size={16} /> {label}</div><p className="mt-2 text-lg font-black">{value}</p></div>)}
       </div>
-      {latest?.isCritical && <div className="mt-4 flex items-center gap-2 rounded-xl bg-rose-50 p-3 text-sm font-bold text-rose-700 dark:bg-rose-950/30 dark:text-rose-200"><AlertTriangle size={17} /> Sensor chegarasi buzilgan; xodimlarga alert yuborilgan.</div>}
+      {latest?.isCritical && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-rose-50 p-3 text-sm font-bold text-rose-700 dark:bg-rose-950/30 dark:text-rose-200">
+          <div className="flex items-center gap-2"><AlertTriangle size={17} /> Sensor chegarasi buzilgan; xodimlarga alert yuborilgan.</div>
+          <button
+            type="button"
+            onClick={() => speakUzbek(`Diqqat! ${latest.location || latest.classroom || latest.deviceId} hududida sensor chegarasi buzildi. Shovqin ${latest.noiseDb ?? 'noma’lum'} desibel${latest.waterLeak ? ', suv sizishi aniqlandi' : ''}.`)}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-extrabold text-white hover:bg-rose-700"
+          >
+            <Volume2 size={14} /> Ovozda ogohlantirish
+          </button>
+        </div>
+      )}
     </Panel>
 
     <Panel title={`Haqiqiy qurilmalar (${devices.length})`} sub="ESP32 boshqaruv sahifasidan qo‘shilgan va MongoDB da saqlangan qurilmalar." sticker="QURILMA HOLATI" stickerTone="cyan">

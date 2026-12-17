@@ -254,8 +254,16 @@ Cheklov: o‘quvchi va ota-ona loginlari hozircha frontend demo hisoblanadi. Haq
 - src/api/api.js da production build (import.meta.env.DEV === false) uchun standart API manzili https://new-gen-school-bkend.vercel.app/api/v1, lokal dev (npm run dev) uchun esa http://localhost:5000/api/v1 qilib sozlandi.
 - ESP32SetupGuide.jsx firmware namunasidagi API_URL production manziliga (https://new-gen-school-bkend.vercel.app/api/v1/iot/ingest) yangilandi.
 
-12. ELEVENLABS TTS VA OVOZLI O'QISH — 2026-12-17
+12. ELEVENLABS TTS VA OVOZLI O'QISH INTEGRATSIYASI — 2026-12-17
 --------------------------------------------------------------------------------
 - src/api/api.js (StudyAIAPI.synthesizeSpeech): JWT token mavjud bo'lganda backenddagi POST /api/v1/ai/tts endpointidan ElevenLabs audio/mpeg oqimini oladi.
-- src/utils/audioHelper.js (speakUzbek): Avval backend ElevenLabs TTS orqali ovoz chiqaradi; token bo'lmasa yoki tarmoq/server xatosi yuz bersa avtomatik ravishda brauzerning Web Speech API (speechSynthesis) zaxirasiga o'tadi. ElevenLabs API kaliti hech qachon frontend kodiga yozilmaydi.
+- src/utils/audioHelper.js (speakUzbek, stopSpeaking): Barcha ovozli o'qish chaqiruvlari avval backend ElevenLabs TTS orqali ovoz chiqaradi; token bo'lmasa yoki backend/ElevenLabs xatosi yuz bersa avtomatik brauzerning Web Speech API (speechSynthesis) zaxirasiga o'tadi. ElevenLabs API kaliti frontend kodiga yozilmagan.
+- Ulangan barcha ovozli modullar:
+  * InclusiveBridge.jsx: Surdo-tarjimon, Ovozli Kamera (OCR), Qomat (Skolioz) ogohlantirishi va kamera pastki ovoz tugmasi (ELEVENLABS TTS belgisi yangilandi).
+  * AppContext.jsx (playAudioStream): ESP32 shovqin va audio ogohlantirishlarini ovozda o'qish.
+  * ESP32Monitor.jsx: Kritik sensor chegarasi buzilganda "Ovozda ogohlantirish" tugmasi qo'shildi.
+  * SafeHealthPanel.jsx: 5 soniyalik ovozdan bio-tashxis yakunida maslahatni avtomatik ovozda o'qish va "Natijani ovozda eshitish" tugmasi qo'shildi.
+  * SocratesAI.jsx va KhwarizmiAI.jsx: Har bir AI javobiga "Ovozda eshitish" tugmasi qo'shildi.
+  * UzbekEditorAI.jsx: Tahrirlangan matn ostiga "Ovozda eshitish" tugmasi qo'shildi.
+  * QuizGenerator.jsx: Har bir test savoli va AI izohiga ovozda eshitish tugmalari qo'shildi.
 ================================================================================
