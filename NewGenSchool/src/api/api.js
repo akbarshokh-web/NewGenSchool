@@ -212,6 +212,25 @@ export const StudyAIAPI = {
     });
   },
 
+  // POST /api/v1/ai/tts
+  synthesizeSpeech: async (text, voiceId) => {
+    const token = localStorage.getItem('newgen_token');
+    if (!token) throw new Error('TTS uchun kirish tokeni kerak.');
+    const response = await fetch(`${API_BASE_URL}/ai/tts`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`
+      },
+      body: JSON.stringify({ text, ...(voiceId ? { voiceId } : {}) })
+    });
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      throw new Error(data.message || `HTTP xatolik: ${response.status}`);
+    }
+    return response.blob();
+  },
+
   // POST /api/v1/whisper/send
   sendWhisper: async (whisperData) => {
     return request('/whisper/send', {

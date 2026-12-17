@@ -1,4 +1,96 @@
-﻿import { repairMojibake } from './uzbekText.js';
+﻿import { StudyAIAPI } from '../api/api.js';
+import { repairMojibake } from './uzbekText.js';
+
+let activeAudio = null;
+let activeAudioUrl = null;
+let speechRequestId = 0;
+
+function cleanupAudio() {
+  if (activeAudio) {
+    activeAudio.onended = null;
+    activeAudio.onerror = null;
+    activeAudio.pause();
+    activeAudio = null;
+  }
+  if (activeAudioUrl) {
+    URL.revokeObjectURL(activeAudioUrl);
+    activeAudioUrl = null;
+  }
+}
+
+function speakWithWebSpeech(cleanText, requestId, onEndCallback = null) {
+  if (requestId !== speechRequestId) return false;
+  if (!('speechSynthesis' in window)) {
+    console.warn('Speech Synthesis brauzerda mavjud emas');
+    if (onEndCallback) onEndCallback();
+    return false;
+  }
+
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(cleanText);
+  utterance.lang = 'uz-UZ';
+  utterance.rate = 0.95; // Tabiiy nutq tezligi
+  utterance.pitch = 1.05;
+
+  if (onEndCallback) {
+    const finish = () => {
+      if (requestId === speechRequestId) onEndCallback();
+    };
+    utterance.onend = finish;
+    utterance.onerror = finish;
+  }
+
+  window.speechSynthesis.speak(utterance);
+  return true;
+}
+
+async function playElevenLabsOrFallback(cleanText, requestId, onEndCallback) {
+  let handled = false;
+  const fallback = () => {
+    if (handled) return;
+    handled = true;
+    cleanupAudio();
+    speakWithWebSpeech(cleanText, requestId, onEndCallback);
+  };
+
+  try {
+    const blob = await StudyAIAPI.synthesizeSpeech(cleanText);
+    if (requestId !== speechRequestId) return;
+
+    const url = URL.createObjectURL(blob);
+    const audio = new Audio(url);
+    activeAudio = audio;
+    activeAudioUrl = url;
+
+    audio.onended = () => {
+      if (handled) return;
+      handled = true;
+      cleanupAudio();
+      if (requestId === speechRequestId && onEndCallback) onEndCallback();
+    };
+    audio.onerror = fallback;
+
+    await audio.play();
+  } catch {
+    fallback();
+  }
+}
+
+// ElevenLabs TTS (backend /ai/tts) va brauzer Web Speech API zaxirasi bilan ovozda o'qish
+export function speakUzbek(text, onEndCallback = null) {
+  const requestId = ++speechRequestId;
+  cleanupAudio();
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+  const cleanText = repairMojibake(String(text || '')).trim();
+  if (!cleanText) {
+    if (onEndCallback) onEndCallback();
+    return false;
+  }
+
+  playElevenLabsOrFallback(cleanText, requestId, onEndCallback);
+  return true;
+}
 
 /**
  * NEWGEN School - Audio Helper Utility
@@ -81,27 +173,5 @@ export function playAlertSound(type = 'warning') {
   }
 }
 
-// Web Speech API - O'zbekcha matnni ovoz chiqarib o'qish (Surdo, OCR, Audio Alert)
-export function speakUzbek(text, onEndCallback = null) {
-  if (!('speechSynthesis' in window)) {
-    console.warn("Speech Synthesis brauzerda mavjud emas");
-    return false;
-  }
 
-  // Oldingi nutqni to'xtatish
-  window.speechSynthesis.cancel();
-
-  const utterance = new SpeechSynthesisUtterance(repairMojibake(text));
-  utterance.lang = 'uz-UZ';
-  utterance.rate = 0.95; // Tabiiy nutq tezligi
-  utterance.pitch = 1.05;
-
-  if (onEndCallback) {
-    utterance.onend = onEndCallback;
-    utterance.onerror = onEndCallback;
-  }
-
-  window.speechSynthesis.speak(utterance);
-  return true;
-}
 
