@@ -1,3 +1,15 @@
+# NewGenSchool Frontend (React + Vite)
+
+## Production (Vercel) manzillari
+
+- **Frontend URL:** `https://new-gen-school.vercel.app/`
+- **Backend URL:** `https://new-gen-school-bkend.vercel.app/`
+- **API bazaviy manzili (`VITE_API_URL`):** `https://new-gen-school-bkend.vercel.app/api/v1`
+
+Lokal ishga tushirishda (`npm run dev`) `VITE_API_URL` berilmasa `http://localhost:5000/api/v1` ishlatiladi; production build (`.env.production`) uchun esa `https://new-gen-school-bkend.vercel.app/api/v1` sozlangan.
+
+---
+
 # React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.

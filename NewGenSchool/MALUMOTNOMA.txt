@@ -244,3 +244,13 @@ Cheklov: o‘quvchi va ota-ona loginlari hozircha frontend demo hisoblanadi. Haq
 - Tasdiq: .env dagi bootstrap direktor login so'rovi 200 va JWT qaytardi; noto'g'ri parol bilan so'rov 401 qaytardi. Maxfiy qiymatlar logga chiqarilmadi.
 - Tekshiruv: npm run lint va npm run build muvaffaqiyatli. Buildda Lottie kutubxonasining eval va bundle hajmi ogohlantirishlari qoldi.
 ================================================================================
+
+11. PRODUCTION (VERCEL) MANZILLARI — 2026-12-17
+--------------------------------------------------------------------------------
+- Frontend URL: https://new-gen-school.vercel.app/
+- Backend URL: https://new-gen-school-bkend.vercel.app/
+- Backend API bazaviy manzili (VITE_API_URL): https://new-gen-school-bkend.vercel.app/api/v1
+- .env.production va .env.example fayllariga VITE_API_URL=https://new-gen-school-bkend.vercel.app/api/v1 qo'shildi.
+- src/api/api.js da production build (import.meta.env.DEV === false) uchun standart API manzili https://new-gen-school-bkend.vercel.app/api/v1, lokal dev (npm run dev) uchun esa http://localhost:5000/api/v1 qilib sozlandi.
+- ESP32SetupGuide.jsx firmware namunasidagi API_URL production manziliga (https://new-gen-school-bkend.vercel.app/api/v1/iot/ingest) yangilandi.
+================================================================================

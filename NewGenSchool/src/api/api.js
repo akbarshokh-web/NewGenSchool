@@ -5,7 +5,8 @@
  * to'g'ridan-to'g'ri ulash uchun tayyorlangan.
  * 
  * QAYERGA SILKA QO'YISH KERAK:
- * 1. .env fayliga VITE_API_URL=http://sizning-serveringiz.uz/api/v1 qo'ying.
+ * 1. .env / .env.production fayliga VITE_API_URL=https://new-gen-school-bkend.vercel.app/api/v1 qo'ying
+ *    (lokal backend uchun http://localhost:5000/api/v1).
  * 2. Agar backend ulanmagan bo'lsa, barcha funksiyalar avtomatik ravishda
  *    xavfsiz "Mock Fallback" rejimida ishlab ketaveradi.
  */
@@ -21,8 +22,12 @@ import {
   userProfiles
 } from '../data/mockData.js';
 
+const DEFAULT_API_URL = import.meta.env.DEV
+  ? 'http://localhost:5000/api/v1'
+  : 'https://new-gen-school-bkend.vercel.app/api/v1';
+
 // Backend asosiy manzili (o'zgartirish oson)
-export const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+export const API_BASE_URL = (import.meta.env.VITE_API_URL || DEFAULT_API_URL).replace(/\/+$/, '');
 
 // Tokenni localStorage'dan olish
 const getAuthHeaders = () => {

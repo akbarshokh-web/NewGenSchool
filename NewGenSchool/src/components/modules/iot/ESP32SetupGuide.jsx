@@ -7,8 +7,8 @@ const firmware = `#include <WiFi.h>
 
 const char* WIFI_NAME = "WIFI_NOMI";
 const char* WIFI_PASSWORD = "WIFI_PAROLI";
-// Backend bilan bir xil lokal tarmoqdagi kompyuter IP manzilini kiriting.
-const char* API_URL = "http://192.168.1.20:5000/api/v1/iot/ingest";
+// Production backend manzili (lokal LAN sinovi uchun: http://192.168.1.20:5000/api/v1/iot/ingest)
+const char* API_URL = "https://new-gen-school-bkend.vercel.app/api/v1/iot/ingest";
 const char* DEVICE_ID = "ESP32-CAM-01";
 // Bu kalit qurilma qo'shilganda panelda bir marta ko'rsatiladi.
 const char* DEVICE_KEY = "PANELDAN_OLINGAN_QURILMA_KALITI";
@@ -65,7 +65,7 @@ export default function ESP32SetupGuide() {
       <ol className="list-decimal space-y-3 pl-5 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
         <li><b>Maktab jamoasi</b> hisobi bilan ESP32 boshqaruv sahifasini oching. Istalgan staff qurilma qo'shishi mumkin; delete amalini faqat direktor bajaradi. ID, nom, joy va sinfni kiriting.</li>
         <li>Yaratilganda berilgan <b>device key</b> ni xavfsiz joyga nusxalang. U faqat bir marta ko‘rinadi; yo‘qolsa hozircha qurilmani o‘chirib, qaytadan yaratish kerak.</li>
-        <li>ESP32-S3-CAM va backend bir Wi-Fi/LAN tarmog‘ida bo‘lsin. Koddagi <code>192.168.1.20</code> ni backend kompyuterining LAN IP manziliga almashtiring. Qurilma kodida <code>localhost</code> ishlatmang.</li>
+        <li>Production backend uchun <code>https://new-gen-school-bkend.vercel.app/api/v1/iot/ingest</code> manzilidan foydalaning. Lokal backend bilan sinovda ESP32-S3-CAM va backend bir Wi-Fi/LAN tarmog‘ida bo‘lsin va kompyuterning LAN IP manzilini (masalan, <code>http://192.168.1.20:5000/api/v1/iot/ingest</code>) kiriting; qurilma kodida <code>localhost</code> ishlatmang.</li>
         <li>Arduino IDE’da ESP32-S3 plata paketini tanlab, Wi-Fi nomi/paroli, API URL, qurilma ID va kalitni kiriting. Sensor funksiyalarini o‘zingizning CO₂, harorat, shovqin va suv datchiklariga mos ulang.</li>
         <li>Serial Monitor da HTTP 201 chiqsa, o'lchov backend bazasiga yoziladi. Qurilma sahifasida holat va oxirgi signal ko'rinadi.</li>
       </ol>
