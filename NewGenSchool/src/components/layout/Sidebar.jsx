@@ -1,4 +1,4 @@
-﻿import Sticker from '../common/Sticker';
+import Sticker from '../common/Sticker';
 import {
   School,
   LayoutDashboard,
@@ -18,6 +18,7 @@ import {
   Radio,
   SlidersHorizontal,
   Coins,
+  Cpu,
   X
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
@@ -60,6 +61,10 @@ export default function Sidebar({ isOpen, onClose }) {
         { label: 'AI Test generatori', icon: BrainCircuit, badge: 'Tezkor' },
         { label: 'Dars jadvali & Faollik', icon: CalendarDays },
         { label: 'Sinf Shovqin Signallari', icon: Radio },
+        { label: 'ESP32 qurilmalarini boshqarish', icon: Cpu },
+        { label: 'ESP32-S3-CAM o‘rnatish', icon: Cpu },
+        { label: 'O‘quvchilar bazasi', icon: UsersRound },
+        { label: 'Parolni o‘zgartirish', icon: SlidersHorizontal },
         { label: 'EduCoin boshqaruvi', icon: Coins, badge: 'Yangi' }
       ];
     }
@@ -72,6 +77,10 @@ export default function Sidebar({ isOpen, onClose }) {
         { label: 'ESP32 Shovqin & Janjal', icon: Radio, badge: 'Jonli' },
         { label: 'Tartib buzuvchilar & Profilaktika', icon: UsersRound },
         { label: 'Suhbatlar rejasi', icon: FileCheck2 },
+        { label: 'ESP32 qurilmalarini boshqarish', icon: Cpu },
+        { label: 'ESP32-S3-CAM o‘rnatish', icon: Cpu },
+        { label: 'O‘quvchilar bazasi', icon: UsersRound },
+        { label: 'Parolni o‘zgartirish', icon: SlidersHorizontal },
         { label: 'EduCoin boshqaruvi', icon: Coins, badge: 'Yangi' }
       ];
     }
@@ -81,6 +90,10 @@ export default function Sidebar({ isOpen, onClose }) {
     return [
       { label: 'Umumiy koвЂrinish', icon: LayoutDashboard, badge: 'Boshqaruv' },
       { label: 'ESP32 IoT & Audio Jonli Oqim', icon: Radio, count: pendingAlerts },
+      { label: 'ESP32 qurilmalarini boshqarish', icon: Cpu },
+      { label: 'ESP32-S3-CAM o‘rnatish', icon: Cpu },
+      { label: 'O‘quvchilar bazasi', icon: UsersRound },
+      { label: 'Parolni o‘zgartirish', icon: SlidersHorizontal },
       { label: 'Tartib buzuvchilar & Bulling oqimi', icon: ShieldAlert },
       { label: 'Sinflar monitoringi & Eco-Ranking', icon: Leaf },
       { label: 'NewGen Study & AI', icon: BrainCircuit },
@@ -89,7 +102,8 @@ export default function Sidebar({ isOpen, onClose }) {
       { label: 'Virtual Sinf & Kasb', icon: Boxes },
       { label: 'Moliyaviy hisobot & EduCoin aylanmasi', icon: Activity },
       { label: 'EduCoin boshqaruvi', icon: Coins, badge: 'Yangi' },
-      { label: 'Tizim va Rollar Boshqaruvi', icon: SlidersHorizontal }
+      { label: 'Tizim va Rollar Boshqaruvi', icon: SlidersHorizontal },
+      { label: 'Foydalanuvchilar & Parollar', icon: UsersRound, badge: 'Admin' }
     ];
   };
 

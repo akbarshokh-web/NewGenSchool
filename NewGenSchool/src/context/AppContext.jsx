@@ -1,4 +1,4 @@
-﻿import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import {
   userProfiles,
   initialAudioAlerts,
@@ -32,7 +32,7 @@ function readStoredValue(key, fallback) {
 export function AppProvider({ children }) {
   // Tanlangan rol va faol bo'lim
   const [role, setRole] = useState('');
-  const [section, setSection] = useState('Umumiy koвЂrinish');
+  const [section, setSection] = useState('Umumiy koРІР‚Вrinish');
   const [darkMode, setDarkMode] = useState(false);
 
   // EduCoin balansi, savat va moliyaviy tranzaksiyalar
@@ -92,7 +92,7 @@ export function AppProvider({ children }) {
   // Super Admin tizim jurnali va rol ruxsatlari
   const [systemLogs, setSystemLogs] = useState(initialSystemLogs);
   const [rolePermissions, setRolePermissions] = useState({
-    'OвЂquvchi': { marketPublish: true, anonymousSOS: true, aiAssistant: true },
+    'OРІР‚Вquvchi': { marketPublish: true, anonymousSOS: true, aiAssistant: true },
     'Ota-ona': { directChat: true, healthMonitor: true, coinControl: true },
     'Ustoz': { aiQuizGen: true, whisperStream: true, disciplineReport: true },
     'Psixolog': { sosInbox: true, esp32Audio: true, preventionPlans: true },
@@ -112,7 +112,7 @@ export function AppProvider({ children }) {
   const [toast, setToast] = useState(null);
 
   const addSystemLog = (action, level = 'Tizim') => {
-    const profile = userProfiles[role] || userProfiles['OвЂquvchi'];
+    const profile = userProfiles[role] || userProfiles['OРІР‚Вquvchi'];
     setSystemLogs(prev => [
       {
         id: `log-${Date.now()}`,
@@ -127,7 +127,7 @@ export function AppProvider({ children }) {
 
   const closeToast = () => setToast(null);
 
-  const notify = (message, type = 'success') => {
+  const notify = useCallback((message, type = 'success') => {
     setToast({ message, type });
     if (type === 'success') {
       playAlertSound('success');
@@ -137,7 +137,8 @@ export function AppProvider({ children }) {
     setTimeout(() => {
       setToast(prev => (prev?.message === message ? null : prev));
     }, 3800);
-  };
+  }, []);
+
 
   // Dark mode sinxronizatsiyasi
   useEffect(() => {
@@ -201,7 +202,7 @@ export function AppProvider({ children }) {
         soundLevel: "89 dB",
         type: "siren",
         urgency: "high",
-        title: "Favqulodda shovqin koвЂtarilishi (ESP32-MIC-01)",
+        title: "Favqulodda shovqin koРІР‚Вtarilishi (ESP32-MIC-01)",
         transcript: "ESP32 mikrofoni 89 dB baland tovush va yugurish ovozlarini qayd etdi.",
         desc: "Jonli simulyatsiya orqali aniqlangan baland shovqin signali.",
         time: "Hozirgina",
@@ -261,9 +262,9 @@ export function AppProvider({ children }) {
     const messages = {
       interview: `${studentName} bilan maxsus profilaktik suhbat belgilandi`,
       parent: `${studentName} ota-onasiga rasmiy bildirishnoma yetkazildi`,
-      watch: `${studentName} ning dars va xulq-atvori qatвЂ™iy nazoratga olindi`,
-      assign_super: `${studentName} boвЂyicha ish Psixolog va Direktorga avtomatik biriktirildi`,
-      resolved: `${studentName} boвЂyicha holat ijobiy yakunlandi`
+      watch: `${studentName} ning dars va xulq-atvori qatРІР‚в„ўiy nazoratga olindi`,
+      assign_super: `${studentName} boРІР‚Вyicha ish Psixolog va Direktorga avtomatik biriktirildi`,
+      resolved: `${studentName} boРІР‚Вyicha holat ijobiy yakunlandi`
     };
 
     addSystemLog(messages[actionType] || `${studentName} holati yangilandi`, 'Intizom');
@@ -288,8 +289,8 @@ export function AppProvider({ children }) {
       underWatch: true
     };
     setDisciplineCases(prev => [newCase, ...prev]);
-    addSystemLog(`${name} (${grade}) boвЂyicha intizom murojaati qoвЂshildi`, 'Intizom');
-    notify(`${name} nazorat roвЂyxatiga qoвЂshildi va Psixologga biriktirildi`, 'warning');
+    addSystemLog(`${name} (${grade}) boРІР‚Вyicha intizom murojaati qoРІР‚Вshildi`, 'Intizom');
+    notify(`${name} nazorat roРІР‚Вyxatiga qoРІР‚Вshildi va Psixologga biriktirildi`, 'warning');
   };
 
   // Anonim SOS yuborish
@@ -298,7 +299,7 @@ export function AppProvider({ children }) {
       id: `sos-${Date.now()}`,
       category: category || "Anonim xavfsizlik murojaati",
       location: location || "Maktab hududi",
-      message: message || "Shoshilinch yordam soвЂrovi",
+      message: message || "Shoshilinch yordam soРІР‚Вrovi",
       time: "Hozirgina",
       status: "Yangi",
       priority: "Shoshilinch"
@@ -312,7 +313,7 @@ export function AppProvider({ children }) {
 
   const updateSOSStatus = (sosId, newStatus) => {
     setSosAlerts(prev => prev.map(s => (s.id === sosId ? { ...s, status: newStatus } : s)));
-    notify(`SOS murojaat holati вЂњ${newStatus}вЂќ ga oвЂzgartirildi`, 'success');
+    notify(`SOS murojaat holati РІР‚Сљ${newStatus}РІР‚Сњ ga oРІР‚Вzgartirildi`, 'success');
   };
 
   // Tovushsiz Shivir yuborish
@@ -326,7 +327,7 @@ export function AppProvider({ children }) {
       return [{ id: `w-${Date.now()}`, subject: "Joriy dars", type, count: 1, time: currentTime }, ...prev];
     });
 
-    notify(`Ustozingizga anonim вЂњ${type}вЂќ signali uzatildi`, 'info');
+    notify(`Ustozingizga anonim РІР‚Сљ${type}РІР‚Сњ signali uzatildi`, 'info');
   };
 
   const clearWhispers = () => {
@@ -336,7 +337,7 @@ export function AppProvider({ children }) {
 
   // EduCoin operatsiyasini yozish
   const recordTransaction = (item, amountEC, amountSom, category) => {
-    const profile = userProfiles[role] || userProfiles['OвЂquvchi'];
+    const profile = userProfiles[role] || userProfiles['OРІР‚Вquvchi'];
     setTransactions(prev => [
       {
         id: `tx-${Date.now()}`,
@@ -355,7 +356,7 @@ export function AppProvider({ children }) {
   // Savatga mahsulot qo'shish va boshqarish
   const addToCart = (product) => {
     setCart(prev => [...prev, { ...product, cartItemId: `${product.id}-${Date.now()}-${Math.random()}` }]);
-    notify(`вЂњ${product.name}вЂќ savatga qoвЂshildi`);
+    notify(`РІР‚Сљ${product.name}РІР‚Сњ savatga qoРІР‚Вshildi`);
   };
 
   const removeFromCart = (cartItemId) => {
@@ -364,7 +365,7 @@ export function AppProvider({ children }) {
 
   const checkoutCart = (paymentMethod = 'EduCoin') => {
     if (cart.length === 0) {
-      notify("Savat hozircha boвЂsh", 'warning');
+      notify("Savat hozircha boРІР‚Вsh", 'warning');
       return false;
     }
 
@@ -386,14 +387,14 @@ export function AppProvider({ children }) {
 
     recordTransaction(`${itemNames} (${paymentMethod})`, 0, totalSom, 'NewGen Market');
     setCart([]);
-    notify(`${paymentMethod} orqali ${totalSom.toLocaleString('uz-UZ')} soвЂm toвЂlov muvaffaqiyatli bajarildi`, 'success');
+    notify(`${paymentMethod} orqali ${totalSom.toLocaleString('uz-UZ')} soРІР‚Вm toРІР‚Вlov muvaffaqiyatli bajarildi`, 'success');
     return true;
   };
 
   // Bufet buyurtmalari
   const addToBuffetCart = (item) => {
     setBuffetCart(prev => [...prev, { ...item, buffetItemId: `${item.id}-${Date.now()}-${Math.random()}` }]);
-    notify(`вЂњ${item.name}вЂќ bufet buyurtmasiga qoвЂshildi`);
+    notify(`РІР‚Сљ${item.name}РІР‚Сњ bufet buyurtmasiga qoРІР‚Вshildi`);
   };
 
   const removeFromBuffetCart = (buffetItemId) => {
@@ -449,7 +450,7 @@ export function AppProvider({ children }) {
         .map((r, idx) => ({ ...r, rank: idx + 1 }))
     );
     recordTransaction(`Eco: ${wasteKey}`, data.rewardEC, 0, 'Eco-Ranking');
-    notify(`Ajoyib! ${wasteKey} toвЂgвЂri saralandi. +${data.rewardEC} EduCoin olindi`, 'success');
+    notify(`Ajoyib! ${wasteKey} toРІР‚ВgРІР‚Вri saralandi. +${data.rewardEC} EduCoin olindi`, 'success');
   };
 
   const addClassEcoPoints = (gradeName, pts = 25) => {
@@ -466,13 +467,13 @@ export function AppProvider({ children }) {
     if (gradeName === '9-A sinf') {
       setTreeProgress(prev => Math.min(100, prev + 3));
     }
-    notify(`${gradeName} hisobiga +${pts} Eco ball qoвЂshildi!`, 'success');
+    notify(`${gradeName} hisobiga +${pts} Eco ball qoРІР‚Вshildi!`, 'success');
   };
 
   // Virtual sinf xonasi jihozlari
   const purchaseDecoration = (dec) => {
     if (unlockedDecorations.includes(dec.name)) {
-      notify(`вЂњ${dec.name}вЂќ allaqachon sinfingizda mavjud`, 'info');
+      notify(`РІР‚Сљ${dec.name}РІР‚Сњ allaqachon sinfingizda mavjud`, 'info');
       return;
     }
 
@@ -485,7 +486,7 @@ export function AppProvider({ children }) {
     setUnlockedDecorations(prev => [...prev, dec.name]);
     setActiveDecorations(prev => [...prev, dec.name]);
     recordTransaction(`Virtual sinf: ${dec.name}`, -dec.priceEC, 0, 'Virtual Sinf');
-    notify(`Tabriklaymiz! вЂњ${dec.name}вЂќ virtual sinfingizga oвЂrnatildi`, 'success');
+    notify(`Tabriklaymiz! РІР‚Сљ${dec.name}РІР‚Сњ virtual sinfingizga oРІР‚Вrnatildi`, 'success');
   };
 
   const toggleDecorationInRoom = (name) => {
@@ -498,8 +499,8 @@ export function AppProvider({ children }) {
   // Yangi qo'l mehnati mahsuloti qo'shish
   const addNewProduct = (product) => {
     setProducts(prev => [product, ...prev]);
-    addSystemLog(`Yangi qoвЂl mehnati mahsuloti eвЂ™lon qilindi: ${product.name}`, 'Market');
-    notify(`вЂњ${product.name}вЂќ bozorda muvaffaqiyatli eвЂ™lon qilindi!`, 'success');
+    addSystemLog(`Yangi qoРІР‚Вl mehnati mahsuloti eРІР‚в„ўlon qilindi: ${product.name}`, 'Market');
+    notify(`РІР‚Сљ${product.name}РІР‚Сњ bozorda muvaffaqiyatli eРІР‚в„ўlon qilindi!`, 'success');
   };
 
   // Ota-ona xabari yuborish
@@ -543,7 +544,7 @@ export function AppProvider({ children }) {
       ...prev
     ]);
     addSystemLog(`Yangi profilaktika rejasi tuzildi: ${studentName}`, 'Psixolog');
-    notify(`вЂњ${studentName}вЂќ uchun profilaktika rejasi yaratildi`, 'success');
+    notify(`РІР‚Сљ${studentName}РІР‚Сњ uchun profilaktika rejasi yaratildi`, 'success');
   };
 
   const togglePlanStatus = (planId) => {
@@ -560,7 +561,7 @@ export function AppProvider({ children }) {
         [permKey]: !prev[targetRole]?.[permKey]
       }
     }));
-    addSystemLog(`${targetRole} roli uchun вЂњ${permKey}вЂќ huquqi oвЂzgartirildi`, 'Super Admin');
+    addSystemLog(`${targetRole} roli uchun РІР‚Сљ${permKey}РІР‚Сњ huquqi oРІР‚Вzgartirildi`, 'Super Admin');
     notify(`${targetRole} huquqlari yangilandi`, 'success');
   };
 
@@ -573,13 +574,13 @@ export function AppProvider({ children }) {
     const student = classStudentsList.find((item) => item.id === studentId);
     const amount = Math.floor(Number(amountValue));
     if (!student || !Number.isFinite(amount) || amount < 1 || amount > 10000) {
-      notify('O‘quvchini tanlang va 1 dan 10 000 gacha miqdor kiriting', 'warning');
+      notify('OвЂquvchini tanlang va 1 dan 10 000 gacha miqdor kiriting', 'warning');
       return false;
     }
 
     const currentBalance = walletBalances[studentId] ?? student.coins;
     if (direction === 'subtract' && amount > currentBalance) {
-      notify(`${student.name} hamyonida buncha EduCoin yo‘q`, 'error');
+      notify(`${student.name} hamyonida buncha EduCoin yoвЂq`, 'error');
       return false;
     }
 
@@ -588,7 +589,7 @@ export function AppProvider({ children }) {
       ...previous,
       [studentId]: Math.max(0, (previous[studentId] ?? student.coins) + delta)
     }));
-    const action = direction === 'subtract' ? 'yechildi' : 'qo‘shildi';
+    const action = direction === 'subtract' ? 'yechildi' : 'qoвЂshildi';
     setTransactions((previous) => [{
       id: `tx-${Date.now()}`,
       user: `${student.name} (${student.grade})`,
@@ -604,7 +605,8 @@ export function AppProvider({ children }) {
     return true;
   };
 
-  const currentUser = userProfiles[role] || userProfiles['OвЂquvchi'];
+  const authenticatedUser = readStoredValue('newgen_user', null);
+  const currentUser = { ...(userProfiles[role] || {}), ...(authenticatedUser?.fullName ? { name: authenticatedUser.fullName } : {}) };
 
   return (
     <AppContext.Provider

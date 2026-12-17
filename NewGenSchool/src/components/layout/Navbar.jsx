@@ -1,4 +1,5 @@
-﻿import Sticker from '../common/Sticker';
+import Sticker from '../common/Sticker';
+import { useState } from 'react';
 import {
   Coins,
   Bell,
@@ -6,12 +7,15 @@ import {
   Menu,
   ChevronRight,
   Sun,
-  Moon
+  Moon,
+  ShieldAlert,
+  Radio
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 
 export default function Navbar({ onToggleSidebar }) {
-  const {
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+const {
     role,
     setRole,
     section,
@@ -73,21 +77,20 @@ export default function Navbar({ onToggleSidebar }) {
           type="button"
           onClick={() => setDarkMode(!darkMode)}
           className="p-2 text-slate-600 hover:text-purple-600 hover:bg-purple-50 dark:text-slate-300 dark:hover:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-800 transition-colors"
-          title={darkMode ? 'YorugвЂ rejim' : 'Tungi Cyberpunk rejim'}
+          title={darkMode ? 'Yorug‘ rejim' : 'Tungi Cyberpunk rejim'}
         >
           {darkMode ? <Sun size={18} /> : <Moon size={18} />}
         </button>
 
         {/* Bildirishnomalar */}
+        <div className="relative">
         <button
           type="button"
-          onClick={() => {
-            if (isSuperAdmin) setSection('ESP32 IoT & Audio Jonli Oqim');
-            else if (role === 'Psixolog') setSection('Anonim Anti-Bulling SOS');
-            notify(`Sizda ${unreadAlertsCount} ta faol bildirishnoma mavjud`, 'warning');
-          }}
+          onClick={() => setNotificationsOpen((open) => !open)}
           className="relative p-2 text-slate-600 hover:text-purple-600 hover:bg-purple-50 dark:text-slate-300 dark:hover:bg-slate-800 rounded-xl transition-all border border-slate-200 dark:border-slate-800"
           title="Bildirishnomalar"
+          aria-label={`Bildirishnomalar, ${unreadAlertsCount} ta faol`}
+          aria-expanded={notificationsOpen}
         >
           <Bell size={18} className="stroke-[2.2]" />
           {unreadAlertsCount > 0 && (
@@ -96,6 +99,18 @@ export default function Navbar({ onToggleSidebar }) {
             </span>
           )}
         </button>
+
+        {notificationsOpen && (
+          <div className="absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl dark:border-slate-700 dark:bg-slate-900">
+            <h3 className="mb-3 border-b border-slate-200 pb-2 text-sm font-black dark:border-slate-700">Bildirishnomalar ({unreadAlertsCount})</h3>
+            {unreadAlertsCount === 0 ? <p className="py-4 text-center text-xs text-slate-500">Hozircha yangi bildirishnoma yo�q.</p> : <div className="max-h-72 space-y-2 overflow-y-auto">
+              {audioAlerts.filter((alert) => !alert.resolved).slice(0, 8).map((alert) => <button key={alert.id} type="button" onClick={() => { setSection(role === 'Ustoz' ? 'Sinf Shovqin Signallari' : 'ESP32 IoT & Audio Jonli Oqim'); setNotificationsOpen(false); }} className="w-full rounded-xl border border-slate-200 p-3 text-left hover:bg-purple-50 dark:border-slate-700 dark:hover:bg-slate-800"><span className="flex items-center gap-2 text-xs font-bold"><Radio size={14} className="text-rose-500" />{alert.title}</span><span className="mt-1 block text-[11px] text-slate-500">{alert.location} � {alert.soundLevel}</span></button>)}
+              {['Psixolog', 'Direktor', 'Zavuch'].includes(role) && sosAlerts.filter((item) => item.status !== 'Hal qilingan').slice(0, 8).map((item) => <button key={item.id} type="button" onClick={() => { setSection('Anonim Anti-Bulling SOS'); setNotificationsOpen(false); }} className="w-full rounded-xl border border-slate-200 p-3 text-left hover:bg-purple-50 dark:border-slate-700 dark:hover:bg-slate-800"><span className="flex items-center gap-2 text-xs font-bold"><ShieldAlert size={14} className="text-amber-500" />Yangi anonim SOS</span><span className="mt-1 block text-[11px] text-slate-500">Yordam so�rovi kelib tushdi</span></button>)}
+            </div>}
+          </div>
+        )}
+
+        </div>
 
         {/* Profil qisqacha ko'rinishi */}
         <div className="hidden md:flex items-center gap-2.5 pl-2 border-l border-slate-200 dark:border-slate-800">
@@ -112,7 +127,7 @@ export default function Navbar({ onToggleSidebar }) {
               </Sticker>
             </div>
             <span className="text-[10px] text-slate-400 font-medium">
-              {role === 'OвЂquvchi' ? currentUser?.grade : isSuperAdmin ? 'ToвЂliq vakolat' : currentUser?.title || role}
+              {role === 'O‘quvchi' ? currentUser?.grade : isSuperAdmin ? 'To‘liq vakolat' : currentUser?.title || role}
             </span>
           </div>
         </div>
@@ -122,7 +137,7 @@ export default function Navbar({ onToggleSidebar }) {
           type="button"
           onClick={() => setRole('')}
           className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-300 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-xl border border-slate-200 dark:border-slate-700 transition-all"
-          title="Rolni oвЂzgartirish"
+          title="Rolni o‘zgartirish"
         >
           <LogOut size={14} className="stroke-[2.3]" />
           <span className="hidden sm:inline">Rolni almashtirish</span>

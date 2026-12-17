@@ -38,8 +38,9 @@ const getAuthHeaders = () => {
  */
 async function request(endpoint, options = {}, fallbackData = null) {
   const url = `${API_BASE_URL}${endpoint}`;
+  let response;
   try {
-    const response = await fetch(url, {
+    response = await fetch(url, {
       ...options,
       headers: {
         ...getAuthHeaders(),
@@ -47,16 +48,14 @@ async function request(endpoint, options = {}, fallbackData = null) {
       }
     });
 
-    if (!response.ok) {
-      throw new Error(`HTTP xatolik: ${response.status}`);
-    }
-
-    return await response.json();
   } catch (error) {
     // Backend ulanmagan bo'lsa, konsolda ma'lumot berib fallback qaytaramiz
     console.info(`[NewGen API] ${endpoint} ulanmadi (Mock rejim ishlatilmoqda):`, error.message);
     return fallbackData;
   }
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.message || `HTTP xatolik: ${response.status}`);
+  return data;
 }
 
 // ==========================================
@@ -65,14 +64,18 @@ async function request(endpoint, options = {}, fallbackData = null) {
 export const AuthAPI = {
   // POST /api/v1/auth/login
   login: async (credentials) => {
-    return request('/auth/login', {
+    const response = await fetch(`${API_BASE_URL}/auth/login`, {
       method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(credentials)
-    }, {
-      success: true,
-      token: 'demo-jwt-token-newgen-2026',
-      user: userProfiles[credentials.role] || userProfiles['OвЂquvchi']
     });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const error = new Error(data.message || 'Login yoki parol noto‘g‘ri.');
+      error.status = response.status;
+      throw error;
+    }
+    return data;
   },
 
   // GET /api/v1/auth/me
@@ -81,10 +84,32 @@ export const AuthAPI = {
   }
 };
 
+export const AdminAPI = {
+  listUsers: () => request('/auth/users'),
+  changeUserPassword: (userId, newPassword) => request(`/auth/users/${userId}/password`, {
+    method: 'PATCH', body: JSON.stringify({ newPassword })
+  }),
+  changeMyPassword: (currentPassword, newPassword) => request('/auth/password', {
+    method: 'PATCH', body: JSON.stringify({ currentPassword, newPassword })
+  })
+};
+
+export const StudentAPI = {
+  list: () => request('/auth/students'),
+  create: (student) => request('/auth/students', { method: 'POST', body: JSON.stringify(student) }),
+  markAttendance: (studentId, status) => request(`/auth/students/${studentId}/attendance`, {
+    method: 'POST', body: JSON.stringify({ status })
+  })
+};
+
 // ==========================================
 // 2. ESP32 IOT & AUDIO STREAM ENDPOINTLARI
 // ==========================================
 export const IoTAPI = {
+  listDevices: () => request('/iot/devices'),
+  addDevice: (device) => request('/iot/devices', { method: 'POST', body: JSON.stringify(device) }),
+  removeDevice: (deviceId) => request(`/iot/devices/${encodeURIComponent(deviceId)}`, { method: 'DELETE' }, { ok: false }),
+  listLogs: () => request('/iot/logs'),
   // GET /api/v1/iot/sensors
   getSensorReadings: async () => {
     return request('/iot/sensors', {}, {
@@ -159,9 +184,6 @@ export const StudyAIAPI = {
     return request('/ai/socrates', {
       method: 'POST',
       body: JSON.stringify({ question })
-    }, {
-      answer: `Juda qiziq masala! Keling, tayyor formulani qoвЂllashdan oldin birgalikda fikrlaymiz: вЂњ${question}вЂќ boвЂyicha sizga hozir qanday maвЂ™lumotlar berilgan? Birinchi qadamda nimani aniqlab olsak, yechimga yaqinlashamiz deb oвЂylaysiz?`,
-      type: 'socratic-prompt'
     });
   },
 
@@ -170,45 +192,18 @@ export const StudyAIAPI = {
     return request('/ai/khwarizmi', {
       method: 'POST',
       body: JSON.stringify({ question })
-    }, {
-      answer: `Ey tolibi ilm! Al-jabr val-muqobala qoidasiga koвЂra, har qanday murakkab jumboq mayda va ravshan boвЂlaklarga ajratilganda oвЂz sirlarini ochadi. Ushbu savolingiz boвЂyicha: biz nomaвЂ™lum miqdorni tenglikning bir tomoniga jamlab, hayotiy misol tariqasida savdo-sotiq yoki yer oвЂlchashdagi mutanosiblikka qiyoslashimiz lozim. Qani, tenglikning birinchi boвЂlagini koвЂrib chiqaylikchi!`,
-      type: 'historical-mentor'
     });
   },
 
+  editUzbekText: async (text) => request('/ai/uzbek-editor', {
+    method: 'POST', body: JSON.stringify({ text })
+  }),
+
   // POST /api/v1/ai/quiz-generator
-  generateQuiz: async (topic) => {
+  generateQuiz: async (topic, count = 5) => {
     return request('/ai/quiz-generator', {
       method: 'POST',
-      body: JSON.stringify({ topic })
-    }, {
-      topic,
-      questions: [
-        {
-          id: 1,
-          question: `вЂњ${topic}вЂќ mavzusining asosiy maqsadi nimadan iborat?`,
-          options: [
-            "Tizimli tahlil qilish va samaradorlikni oshirish",
-            "Faqatgina maвЂ™lumotlarni yodlab olish",
-            "Amaliyotda qoвЂllanilmaydigan nazariya",
-            "Tasodifiy natijalarni kutish"
-          ],
-          correctIndex: 0,
-          explanation: "Tizimli tahlil amaliy natijaga erishishning asosiy kalitidir."
-        },
-        {
-          id: 2,
-          question: `Ushbu sohada qaysi qonuniyat eng muhim hisoblanadi?`,
-          options: [
-            "Ketma-ketlik va mantiqiy bogвЂliqlik qoidasi",
-            "Natijani eвЂ™tiborsiz qoldirish",
-            "Bir tomonlama qaror qabul qilish",
-            "Formulalardan voz kechish"
-          ],
-          correctIndex: 0,
-          explanation: "Ketma-ketlik barcha jarayonlarning poydevoridir."
-        }
-      ]
+      body: JSON.stringify({ topic, count })
     });
   },
 

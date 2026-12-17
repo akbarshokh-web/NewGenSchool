@@ -1,13 +1,30 @@
-﻿import { useRef } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import Sticker from '../common/Sticker';
 import { ArrowRight, Cpu, CalendarCheck2 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { IoTAPI, StudentAPI } from '../../api/api.js';
 
 export default function HeroBanner() {
-  const { role, currentUser, setSection, sensor } = useApp();
+  const { role, currentUser, setSection } = useApp();
+  const [liveCounts, setLiveCounts] = useState({ devices: null, students: null, noise: null });
   const bannerRef = useRef(null);
+  const isStaff = ["Ustoz", "Psixolog", "Zavuch", "Direktor"].includes(role);
+  useEffect(() => {
+    if (!isStaff) return undefined;
+    let active = true;
+    Promise.all([IoTAPI.listDevices(), IoTAPI.listLogs(), StudentAPI.list()]).then(([deviceData, logData, studentData]) => {
+      if (!active) return;
+      if (!deviceData || !logData || !studentData) {
+        setLiveCounts({ devices: null, students: null, noise: null });
+        return;
+      }
+      const noise = logData?.logs?.find((log) => log.noiseDb != null)?.noiseDb ?? null;
+      setLiveCounts({ devices: deviceData?.devices?.filter((device) => device.status === "faol").length ?? 0, students: studentData?.students?.length ?? 0, noise });
+    }).catch(() => { if (active) setLiveCounts({ devices: null, students: null, noise: null }); });
+    return () => { active = false; };
+  }, [isStaff]);
 
   useGSAP(
     () => {
@@ -25,11 +42,11 @@ export default function HeroBanner() {
   const isSuperAdmin = ['Direktor', 'Zavuch'].includes(role);
 
   const getGreeting = () => {
-    if (role === 'OвЂquvchi') {
+    if (role === 'OРІР‚Вquvchi') {
       return {
         title: `Xayrli kun, ${currentUser?.name?.split(' ')[0]}!`,
-        sub: "Bugun 9-A sinfida 5 ta dars rejalashtirilgan. AI Sokrat va Al-Xorazmiy bilan bilimlarni yangi bosqichga olib chiqing!",
-        sticker: "BILIM В· TEXNOLOGIYA В· KELAJAK",
+        sub: "O'quv materiallari va yordamchi modullarni shaxsiy kabinetingizdan oching.",
+        sticker: "BILIM Р’В· TEXNOLOGIYA Р’В· KELAJAK",
         tone: "yellow",
         actionText: "AI bilan dars qilish",
         actionSection: "NewGen Study & AI"
@@ -38,7 +55,7 @@ export default function HeroBanner() {
     if (role === 'Ota-ona') {
       return {
         title: `Xush kelibsiz, ${currentUser?.name}!`,
-        sub: "Farzandingiz Ali Valiyev (9-A) bugun 08:14 da maktabga kirdi. Qomat holati va kunlik davomati meвЂ™yorda.",
+        sub: "Farzand davomat tizimga ulanmaguncha ko'rsatilmaydi.",
         sticker: "OTA-ONA NAZORAT MARKAZI",
         tone: "mint",
         actionText: "Davomat va salomatlik",
@@ -48,17 +65,17 @@ export default function HeroBanner() {
     if (role === 'Ustoz') {
       return {
         title: `Hurmatli ${currentUser?.name}!`,
-        sub: "9-A sinfida darslar faol ketmoqda. OвЂquvchilardan kelayotgan Tovushsiz Shivir signallarini jonli kuzating.",
+        sub: "O'quvchilar ro'yxati maktab bazasidan olinadi. Davomat tizimga ulanmagan.",
         sticker: "PEDAGOGIK MONITORING",
         tone: "lavender",
-        actionText: "Tovushsiz Shivirni koвЂrish",
+        actionText: "Tovushsiz Shivirni koРІР‚Вrish",
         actionSection: "Tovushsiz Shivir"
       };
     }
     if (role === 'Psixolog') {
       return {
         title: `Xush kelibsiz, ${currentUser?.name}!`,
-        sub: "Anonim Anti-Bulling markazi va ESP32 koridor shovqin datchiklari faol holatda. OвЂquvchilar xavfsizligi вЂ” bosh maqsadimiz.",
+        sub: "ESP32 sahifasida haqiqiy sensor o'lchovlarini tekshiring.",
         sticker: "ANTI-BULLING & XAVFSIZLIK",
         tone: "pink",
         actionText: "SOS xabarlarini tekshirish",
@@ -68,7 +85,7 @@ export default function HeroBanner() {
 
     return {
       title: `Assalomu alaykum, ${currentUser?.name}!`,
-      sub: "NewGen School ekotizimining barcha modullari, ESP32 IoT sensorlari va audio ogohlantirish datchiklari 100% onlayn holatda.",
+      sub: "Ko'rsatkichlar backend bazasidan yuklanadi.",
       sticker: "SUPER ADMIN BOSHQARUV TIZIMI",
       tone: "lavender",
       actionText: "ESP32 Jonli Audio Oqimi",
@@ -126,19 +143,19 @@ export default function HeroBanner() {
               <span className="text-[10px] font-bold uppercase text-purple-300">ESP32 Datchiklar</span>
               <Cpu size={16} className="text-emerald-400" />
             </div>
-            <span className="text-xl font-black">{sensor.activeNodes} / 48</span>
+            <span className="text-xl font-black">{liveCounts.devices == null ? "-" : liveCounts.devices}</span>
             <span className="text-[10px] text-emerald-400 font-bold mt-1">
-              Shovqin: {sensor.noise} dB
+              {liveCounts.noise == null ? "Signal kutilmoqda" : "Shovqin: " + liveCounts.noise + " dB"}
             </span>
           </div>
 
           <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 flex flex-col justify-between">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-[10px] font-bold uppercase text-purple-300">Maktab davomati</span>
+              <span className="text-[10px] font-bold uppercase text-purple-300">O'quvchilar bazasi</span>
               <CalendarCheck2 size={16} className="text-amber-400" />
             </div>
-            <span className="text-xl font-black">95.4%</span>
-            <span className="text-[10px] text-amber-300 font-bold mt-1">1 225 oвЂquvchi</span>
+            <span className="text-xl font-black">{liveCounts.students == null ? "-" : liveCounts.students}</span>
+            <span className="text-[10px] text-amber-300 font-bold mt-1">Davomat ma'lumoti hozircha mavjud emas</span>
           </div>
         </div>
       </div>

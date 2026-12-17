@@ -206,3 +206,41 @@ Loyiha ildizi: NewGenSchool/
 - Maxsus harf shakllari faqat alohida harf namunalarida almashtiriladi. Oddiy o‘zbekcha so‘zlar standart imloda qoladi.
 - UzbekEditorAI matni soddalashtirildi, boshlang‘ich namuna imlo jihatdan to‘g‘rilandi. Tuzatish natijasi matn maydoniga qo‘llanganda ham buzilgan belgilar qaytmaydi.
 ================================================================================
+
+7. YANGILANISH — 2026-12-03
+--------------------------------------------------------------------------------
+- ESP32 qurilmalar paneli localStorage demo ro‘yxatidan backend API ga o‘tkazildi: ro‘yxatni ko‘rish, qo‘shish, o‘chirish, joylashuv/sinf/shovqin chegarasi va oxirgi signal holati ko‘rsatiladi.
+- Yangi ESP32 kaliti qo‘shilgandan keyin bir marta ko‘rsatiladi va nusxalash mumkin. Qurilmani o‘chirish backenddagi sensor loglarini ham o‘chiradi.
+- Ustoz yaratgan ESP32 qurilmasi avtomatik ravishda uning JWT dagi sinfiga biriktiriladi.
+- Ustoz, Psixolog, Zavuch va Direktor loginlari backenddagi haqiqiy hisob bilan tekshiriladi; xodimlar uchun demo 1-klik kirish olib tashlandi. O‘quvchi va ota-ona demo rejimi saqlandi.
+- Super Admin uchun “Foydalanuvchilar & Parollar” sahifasi qo‘shildi: foydalanuvchilarni ko‘rish va tanlangan hisob parolini kamida 12 belgili yangi parolga almashtirish.
+- Auth API ga `/auth/users`, `/auth/users/:userId/password` va `/auth/password` yo‘llari qo‘shildi. Foydalanuvchi ro‘yxati faqat zavuch/direktorga ochiq; parollar bcrypt xeshi sifatida saqlanadi.
+- Backend `.env` da `MONGO_URI` yoki `MONGODB_URI` nomini qabul qiladi.
+- API yoqilmaganida ESP32 paneli demo saqlashga jim o‘tmaydi; foydalanuvchiga backend bilan bog‘liq holatni bildiradi.
+
+Ishga tushirish: `NewGenSchool BKEND` papkasida `npm run dev`; frontendda `VITE_API_URL` ko‘rsatilmasa `http://localhost:5000/api/v1` ishlatiladi.
+
+Cheklov: o‘quvchi va ota-ona loginlari hozircha frontend demo hisoblanadi. Haqiqiy xodim login uchun foydalanuvchi backend MongoDB bazasida yaratilgan bo‘lishi kerak.
+
+8. YANGILANISH — 2026-12-03
+- ESP32-S3-CAM uchun alohida o'rnatish sahifasi qo'shildi: ID va kalit olish, LAN IP manzil, API manzili, Arduino namunasi va kamera live stream hozircha ishlamasligi haqida izoh.
+- Maktab xodimlariga backend bazasiga o'quvchi qo'shish va bazadagi haqiqiy o'quvchilar ro'yxatini ko'rish sahifasi qo'shildi.
+- Xodimlar joriy parolini tasdiqlab o'z parolini o'zgartiradi. O'quvchi va ota-ona password API ishlata olmaydi.
+- ESP32 o'chirish API va paneli faqat Direktor roliga cheklab qo'yildi.
+- Xodim loginida backendga ulanish bo'lmasa, foydalanuvchiga aniq xabar ko'rsatiladi.
+
+9. REAL LOGIN VA REAL O'QUVCHI RO'YXATI — 2026-12-03
+- Barcha rollar login va parolni backend bazasidagi faol hisob bilan tekshiradi; demo tezkor kirish yo'q.
+- ESP32 monitoring MongoDB dan kelgan haqiqiy qurilmalar va o'lchovlarni ko'rsatadi. O'lchov kelmagan bo'lsa, u soxta raqam chiqarmaydi.
+- Maktab jamoasi "O'quvchilar bazasi" sahifasida loginli o'quvchi hisobini bazaga saqlaydi; TeacherMonitoring ham shu haqiqiy ro'yxatdan foydalanadi.
+- Barcha xodimlar o'z parolini joriy parol bilan tasdiqlab yangilashi mumkin. Faqat direktor ESP32 qurilma o'chiradi.
+- ESP32-S3-CAM o'rnatish sahifasi qo'shildi. Backend kamera videosini qabul qilmaydi; hozir sensor telemetriyasi qo'llanadi.
+
+10. LOGIN 401 TUZATISHI — 2026-12-03
+--------------------------------------------------------------------------------
+- Kirish sahifasidagi namunaviy Ali/Dilnoza va xodim ism/loginlari haqiqiy hisob sifatida ko'rsatilishi olib tashlandi. Sayt faqat MongoDB dagi faol hisobni qabul qiladi.
+- 401 javobi login/parol mos kelmaganini va namuna profillari ishlamasligini tushunarli ko'rsatadi.
+- Maktab jamoasi, o'quvchi va ota-ona loginlari hammasi backenddagi mos role va faol hisob bilan tekshiriladi.
+- Tasdiq: .env dagi bootstrap direktor login so'rovi 200 va JWT qaytardi; noto'g'ri parol bilan so'rov 401 qaytardi. Maxfiy qiymatlar logga chiqarilmadi.
+- Tekshiruv: npm run lint va npm run build muvaffaqiyatli. Buildda Lottie kutubxonasining eval va bundle hajmi ogohlantirishlari qoldi.
+================================================================================

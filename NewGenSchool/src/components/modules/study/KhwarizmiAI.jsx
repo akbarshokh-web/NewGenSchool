@@ -1,17 +1,7 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import Sticker from '../../common/Sticker';
 import { Send, Scroll, User } from 'lucide-react';
-
-function buildKhwarizmiReply(question) {
-  const q = question.toLowerCase();
-  if (q.includes('algoritm')) {
-    return "Ey tolibi ilm! 'Algoritm' soвЂzi mening nomim вЂ” Al-Xorazmiyning lotincha talaffuzidan kelib chiqqandir. U biror masalani yechish uchun aniq ketma-ket bajariladigan qadamlar tizimidir. Misol uchun, bozorda guruch oвЂlchashda tarozi toshlarini tartib bilan qoвЂyish ham oddiy algoritmdir.";
-  }
-  if (q.includes('al-jabr') || q.includes('tenglama') || q.includes('matematika')) {
-    return "Al-jabr val-muqobala ilmida ikki asosiy amal bor: 'Al-jabr' вЂ” manfiy hadni tenglikning narigi tomoniga musbat qilib oвЂtkazish (toвЂldirish), 'Al-muqobala' esa oвЂxshash hadlarni qisqartirishdir. Tasavvur qiling, ikki pallali tarozi muvozanatda turishi uchun har ikki tomonga teng ogвЂirlik qoвЂshiladi.";
-  }
-  return `Ey tolibi ilm! вЂњ${question}вЂќ haqidagi savolingiz hikmatga boydir. Hisob va tafakkurda har bir murakkab narsa kichik va ravshan boвЂlaklarga ajratilsa, haqiqat kundek ravshan boвЂladi. Keling, bu masalani hayotdagi teng taqsimot va oвЂlchov qonuniyatiga qiyoslab tahlil qilaylik!`;
-}
+import { StudyAIAPI } from '../../../api/api.js';
 
 export default function KhwarizmiAI() {
   const [messages, setMessages] = useState([
@@ -29,17 +19,20 @@ export default function KhwarizmiAI() {
     "Tenglamalar hayotda nimaga kerak?"
   ];
 
-  const sendMessage = (textToSend) => {
+  const sendMessage = async (textToSend) => {
     if (!textToSend.trim()) return;
     const userText = textToSend.trim();
     setInput('');
     setMessages((prev) => [...prev, { sender: 'user', text: userText }]);
     setIsTyping(true);
 
-    setTimeout(() => {
-      setIsTyping(false);
-      setMessages((prev) => [...prev, { sender: 'ai', text: buildKhwarizmiReply(userText) }]);
-    }, 600);
+    try {
+      const result = await StudyAIAPI.askKhwarizmi(userText);
+      if (!result?.answer) throw new Error('Gemini javob qaytarmadi.');
+      setMessages((prev) => [...prev, { sender: 'ai', text: result.answer }]);
+    } catch (error) {
+      setMessages((prev) => [...prev, { sender: 'ai', text: error.message || 'Gemini bilan aloqa amalga oshmadi.' }]);
+    } finally { setIsTyping(false); }
   };
 
   return (

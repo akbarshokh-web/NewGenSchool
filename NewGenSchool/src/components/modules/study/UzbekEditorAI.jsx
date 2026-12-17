@@ -1,213 +1,41 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
+import { CheckCircle2, FileEdit, LoaderCircle, RotateCcw, Sparkles } from 'lucide-react';
 import Sticker from '../../common/Sticker';
-import { FileEdit, Sparkles, CheckCircle2, AlertTriangle, RotateCcw, WifiOff } from 'lucide-react';
-import { uzbekSpellingRules } from '../../../data/mockData.js';
-import { repairMojibake } from '../../../utils/uzbekText.js';
 import { useApp } from '../../../context/AppContext';
+import { StudyAIAPI } from '../../../api/api.js';
 
 export default function UzbekEditorAI() {
   const { notify } = useApp();
-  const [text, setText] = useState(
-    "Salom! Bugun maktabimizda yangi kitoblar va texnologiyalardan foydalanishni o‘rganish uchun yig‘ildik. Bu juda foydali bo‘ldi. Rahmat!"
-  );
-  const [analysis, setAnalysis] = useState(null);
+  const [text, setText] = useState('');
+  const [correctedText, setCorrectedText] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const analyzeText = () => {
-    if (!text.trim()) {
-      notify("Tekshirish uchun matn kiriting", 'warning');
-      return;
-    }
-
-    const foundIssues = [];
-    let correctedText = repairMojibake(text);
-
-    uzbekSpellingRules.forEach((item) => {
-      if (item.wrong === item.right) return;
-      const regex = new RegExp(`\\b${item.wrong}\\b`, 'gi');
-      if (regex.test(correctedText)) {
-        foundIssues.push(item);
-        correctedText = correctedText.replace(regex, (match) => {
-          const isCapital = match[0] === match[0].toUpperCase();
-          return isCapital
-            ? item.right.charAt(0).toUpperCase() + item.right.slice(1)
-            : item.right;
-        });
-      }
-    });
-
-    // Qo‘shimcha tutuq belgisi tushib qolgan so‘zlarni tiklash.
-    const extraPairs = [
-      { wrong: 'oquvchilar', right: 'o‘quvchilar', rule: "‘O‘’ harfi to‘liq yozilishi kerak." },
-      { wrong: 'yigildi', right: 'yig‘ildi', rule: "‘G‘’ harfi to‘liq yozilishi kerak." }
-    ];
-    extraPairs.forEach((item) => {
-      const regex = new RegExp(`\\b${item.wrong}\\b`, 'gi');
-      if (regex.test(correctedText)) {
-        foundIssues.push(item);
-        correctedText = correctedText.replace(regex, item.right);
-      }
-    });
-    correctedText = repairMojibake(correctedText);
-
-    setAnalysis({
-      issues: foundIssues,
-      correctedText,
-      score: Math.max(45, 100 - foundIssues.length * 8)
-    });
-
-    notify(
-      foundIssues.length > 0
-        ? `Oflayn AI Muharrir ${foundIssues.length} ta imlo xatosini aniqladi`
-        : "Matningiz imlo jihatidan toza!",
-      foundIssues.length > 0 ? 'info' : 'success'
-    );
+  const analyzeText = async () => {
+    if (!text.trim()) return notify('Tekshirish uchun matn kiriting.', 'warning');
+    setLoading(true);
+    setCorrectedText('');
+    try {
+      const result = await StudyAIAPI.editUzbekText(text);
+      if (!result?.correctedText) throw new Error('Gemini tahrirlangan matn qaytarmadi.');
+      setCorrectedText(result.correctedText);
+      notify('Gemini matnni tahrirladi. Natijani o‘zingiz tekshirib chiqing.', 'success');
+    } catch (error) { notify(error.message || 'Gemini xizmatiga ulanib bo‘lmadi.', 'error'); }
+    finally { setLoading(false); }
   };
 
-  const applyCorrection = () => {
-    if (!analysis) return;
-    setText(analysis.correctedText);
-    setAnalysis({ ...analysis, issues: [], score: 100 });
-    notify("Barcha xatolar bir klikda toвЂgвЂrilandi!", 'success');
-  };
-
-  return (
-    <div className="space-y-4">
-      <div className="bg-emerald-50/70 dark:bg-emerald-950/30 border-2 border-emerald-200 dark:border-emerald-800 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
-            <FileEdit size={20} className="stroke-[2.2]" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <h4 className="font-black text-sm text-slate-900 dark:text-white">
-                OвЂzbekcha AI Muharrir
-              </h4>
-              <Sticker tone="mint" icon="zap" size="sm">
-                OFLAYN REJIM FAOL
-              </Sticker>
-            </div>
-            <p className="text-[11px] text-slate-600 dark:text-slate-400 font-medium">
-              Internet ulanmagan paytda ham imlo va uslub xatolarini tuzatishga yordam beradi.
-            </p>
-          </div>
-        </div>
-
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300 bg-white dark:bg-slate-900 px-3 py-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800 self-start sm:self-auto">
-          <WifiOff size={14} />
-          <span>Lokal Model v2.4</span>
-        </span>
-      </div>
-
-      <div className="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-[3px_4px_0px_#0f172a]">
-        <label className="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">
-          Insho, referat yoki xabar matnini kiriting
-        </label>
-        <textarea
-          rows={4}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          className="w-full p-3.5 text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 rounded-xl focus:border-emerald-600 focus:outline-none text-slate-900 dark:text-slate-100 font-medium leading-relaxed"
-          placeholder="OвЂzbek tilidagi matnni shu yerga yozing..."
-        />
-
-        <div className="flex flex-wrap items-center justify-between gap-3 mt-3">
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={analyzeText}
-              className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold rounded-xl shadow-[2px_3px_0px_#065f46] flex items-center gap-1.5 transition-all"
-            >
-              <Sparkles size={15} />
-              <span>Imlo va uslubni tekshirish</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setText('');
-                setAnalysis(null);
-              }}
-              className="px-3 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold rounded-xl border border-slate-200 dark:border-slate-700 flex items-center gap-1.5"
-            >
-              <RotateCcw size={14} />
-              <span>Tozalash</span>
-            </button>
-          </div>
-
-          {analysis && (
-            <Sticker tone={analysis.issues.length === 0 ? 'mint' : 'yellow'} size="md">
-              SAVODXONLIK: {analysis.score}%
-            </Sticker>
-          )}
-        </div>
-      </div>
-
-      {analysis && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          {/* Aniqlangan xatolar va tushuntirishlar */}
-          <div className="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-2.5">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
-              <h5 className="text-xs font-black uppercase text-slate-700 dark:text-slate-200">
-                Aniqlangan imlo xatolari ({analysis.issues.length} ta)
-              </h5>
-              <Sticker tone={analysis.issues.length ? 'pink' : 'mint'} size="sm">
-                {analysis.issues.length ? 'TUZATISH KERAK' : 'TOZA MATN'}
-              </Sticker>
-            </div>
-
-            {analysis.issues.length === 0 ? (
-              <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300 text-xs font-bold flex items-center gap-2">
-                <CheckCircle2 size={18} />
-                <span>Matnda imlo xatosi topilmadi. Adabiy meвЂ™yorga toвЂliq mos!</span>
-              </div>
-            ) : (
-              <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
-                {analysis.issues.map((issue, idx) => (
-                  <div
-                    key={idx}
-                    className="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/60 text-xs"
-                  >
-                    <div className="flex items-center gap-2 font-black mb-1">
-                      <AlertTriangle size={14} className="text-rose-500 shrink-0" />
-                      <span className="line-through text-rose-600">{issue.wrong}</span>
-                      <span className="text-slate-400">в†’</span>
-                      <span className="text-emerald-700 dark:text-emerald-400">{issue.right}</span>
-                    </div>
-                    <p className="text-[11px] text-slate-600 dark:text-slate-400 font-medium">
-                      {issue.rule}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Tuzatilgan variant */}
-          <div className="bg-white dark:bg-slate-900 border-2 border-emerald-300 dark:border-emerald-800 rounded-2xl p-4 flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800 mb-3">
-                <h5 className="text-xs font-black uppercase text-emerald-700 dark:text-emerald-300">
-                  Tavsiya etilgan adabiy matn
-                </h5>
-                <Sticker tone="mint" size="sm">AI TAHRIR</Sticker>
-              </div>
-              <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-100 font-medium leading-relaxed bg-slate-50 dark:bg-slate-800/70 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700">
-                {analysis.correctedText}
-              </p>
-            </div>
-
-            {analysis.issues.length > 0 && (
-              <button
-                type="button"
-                onClick={applyCorrection}
-                className="mt-4 w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold rounded-xl shadow-[2px_3px_0px_#065f46] flex items-center justify-center gap-1.5"
-              >
-                <CheckCircle2 size={15} />
-                <span>Barchasini avtomatik tuzatish</span>
-              </button>
-            )}
-          </div>
-        </div>
-      )}
+  return <div className="space-y-4">
+    <div className="flex items-center justify-between gap-3 rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-800 dark:bg-emerald-950/30">
+      <div className="flex items-center gap-3"><span className="rounded-xl bg-emerald-600 p-2.5 text-white"><FileEdit size={20} /></span><div><h3 className="text-sm font-black">O‘zbek tili muharriri · Gemini</h3><p className="text-xs text-slate-600 dark:text-slate-300">Matn backend orqali Gemini API ga yuboriladi.</p></div></div>
+      <Sticker tone="mint" size="sm">GEMINI API</Sticker>
     </div>
-  );
+    <div className="rounded-2xl border-2 border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+      <label className="mb-2 block text-xs font-extrabold text-slate-500">Tahrir qilinadigan matn</label>
+      <textarea rows={6} maxLength={8000} value={text} onChange={(event) => setText(event.target.value)} placeholder="Matningizni shu yerga kiriting…" className="w-full rounded-xl border-2 border-slate-200 bg-slate-50 p-3 text-sm dark:border-slate-700 dark:bg-slate-800" />
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button type="button" disabled={loading || !text.trim()} onClick={analyzeText} className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-extrabold text-white disabled:opacity-50">{loading ? <LoaderCircle size={15} className="animate-spin" /> : <Sparkles size={15} />} Gemini bilan tahrirlash</button>
+        <button type="button" onClick={() => { setText(''); setCorrectedText(''); }} className="inline-flex items-center gap-2 rounded-xl bg-slate-100 px-3 py-2.5 text-xs font-bold dark:bg-slate-800"><RotateCcw size={14} /> Tozalash</button>
+      </div>
+    </div>
+    {correctedText && <div className="rounded-2xl border-2 border-emerald-300 bg-white p-4 dark:border-emerald-800 dark:bg-slate-900"><div className="mb-3 flex items-center gap-2"><CheckCircle2 size={18} className="text-emerald-600" /><h4 className="text-sm font-black">Gemini taklif qilgan matn</h4></div><p className="whitespace-pre-wrap rounded-xl bg-slate-50 p-3 text-sm dark:bg-slate-800">{correctedText}</p><button type="button" onClick={() => setText(correctedText)} className="mt-3 rounded-xl bg-purple-600 px-4 py-2.5 text-xs font-extrabold text-white">Tahrirni matnga qo‘llash</button></div>}
+  </div>;
 }

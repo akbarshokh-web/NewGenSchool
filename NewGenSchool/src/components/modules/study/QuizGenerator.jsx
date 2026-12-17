@@ -1,69 +1,8 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import Sticker from '../../common/Sticker';
 import { BrainCircuit, Sparkles, Copy, Check } from 'lucide-react';
 import { useApp } from '../../../context/AppContext';
-
-function createDynamicQuestions(topic, count = 5) {
-  const templates = [
-    {
-      question: `вЂњ${topic}вЂќ mavzusining asosiy ilmiy mazmuni nimadan iborat?`,
-      options: [
-        "Hodisa yoki tizimning qonuniyatlarini tahlil qilish va amalda qoвЂllash",
-        "Faqatgina taвЂ™riflarni tushunmasdan yodlab olish",
-        "Amaliyotga aloqasi boвЂlmagan nazariy taxminlar",
-        "Tasodifiy natijalarni tekshirmasdan qabul qilish"
-      ],
-      correctIndex: 0,
-      explanation: "Har bir mavzu qonuniyatlarni anglab, amaliy masalalarda qoвЂllashga qaratilgan."
-    },
-    {
-      question: `вЂњ${topic}вЂќ boвЂyicha masalalarni yechishda eng birinchi qadam nima?`,
-      options: [
-        "Berilgan maвЂ™lumotlarni ajratib olish va maqsadni aniqlash",
-        "Natijani oldindan taxmin qilib yozib qoвЂyish",
-        "Formulalarni tekshirmasdan qoвЂllash",
-        "Shartni oвЂqimasdan hisob-kitob boshlash"
-      ],
-      correctIndex: 0,
-      explanation: "Berilganlar va soвЂralgan kattalikni aniqlash toвЂgвЂri yechimning poydevoridir."
-    },
-    {
-      question: `вЂњ${topic}вЂќ mavzusini kundalik hayot yoki texnologiyada qayerda uchratamiz?`,
-      options: [
-        "Muhandislik, raqamli modellashtirish va tabiat jarayonlarida",
-        "Hech qayerda qoвЂllanilmaydi",
-        "Faqatgina darslik sahifalarida",
-        "Faqat tarixiy qoвЂlyozmalarda"
-      ],
-      correctIndex: 0,
-      explanation: "Zamonaviy texnologiyalar va muhandislik ushbu qonuniyatlar asosida ishlaydi."
-    },
-    {
-      question: `вЂњ${topic}вЂќ mavzusida xatolik yuzaga kelishining eng keng tarqalgan sababi nima?`,
-      options: [
-        "OвЂlchov birliklari yoki mantiqiy ketma-ketlikni buzish",
-        "Masalani bosqichma-bosqich tekshirish",
-        "Chizma va sxemadan foydalanish",
-        "Natijani qayta tekshirib koвЂrish"
-      ],
-      correctIndex: 0,
-      explanation: "Birliklar va bosqichlar ketma-ketligiga rioya qilmaslik xatolikka olib keladi."
-    },
-    {
-      question: `OвЂquvchilar вЂњ${topic}вЂќ mavzusini chuqur oвЂzlashtirganini qanday bilish mumkin?`,
-      options: [
-        "Yangi hayotiy misol tuza olsa va sabab-oqibatni tushuntira olsa",
-        "Matnni soвЂzma-soвЂz aytib bera olsa",
-        "Faqat bitta misolni koвЂchirib yozsa",
-        "Savollarga javob bermasdan jim oвЂtirsa"
-      ],
-      correctIndex: 0,
-      explanation: "Mavzuni oвЂz soвЂzi bilan tushuntira olish va yangi misol tuzish haqiqiy bilim belgisidir."
-    }
-  ];
-
-  return templates.slice(0, count).map((item, idx) => ({ id: idx + 1, ...item }));
-}
+import { StudyAIAPI } from '../../../api/api.js';
 
 export default function QuizGenerator() {
   const { notify } = useApp();
@@ -74,21 +13,25 @@ export default function QuizGenerator() {
   const [selectedAnswers, setSelectedAnswers] = useState({});
   const [copied, setCopied] = useState(false);
 
-  const handleGenerate = (e) => {
+  const handleGenerate = async (e) => {
     e.preventDefault();
     if (!topic.trim()) return;
 
     setIsGenerating(true);
     setSelectedAnswers({});
 
-    setTimeout(() => {
+    try {
+      const result = await StudyAIAPI.generateQuiz(topic.trim(), questionCount);
+      if (!result?.questions?.length) throw new Error('Gemini test savollarini qaytarmadi.');
       setIsGenerating(false);
       setQuizData({
-        topic: topic.trim(),
-        questions: createDynamicQuestions(topic.trim(), questionCount)
+        topic: result.topic || topic.trim(),
+        questions: result.questions
       });
       notify(`вЂњ${topic.trim()}вЂќ mavzusi boвЂyicha ${questionCount} ta test savoli yaratildi`, 'success');
-    }, 550);
+    } catch (error) {
+      notify(error.message || 'Gemini test yarata olmadi.', 'error');
+    } finally { setIsGenerating(false); }
   };
 
   const handleSelectOption = (questionId, optionIndex) => {

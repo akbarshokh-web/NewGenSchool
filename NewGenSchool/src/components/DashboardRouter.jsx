@@ -6,6 +6,7 @@ import SilentWhisper from './modules/study/SilentWhisper';
 import InclusiveBridge from './modules/inclusive/InclusiveBridge';
 import EcoIoTHub from './modules/eco/EcoIoTHub';
 import ESP32Monitor from './modules/iot/ESP32Monitor';
+import DeviceManagement from './modules/iot/DeviceManagement';
 import DisciplineSOSCenter from './modules/discipline/DisciplineSOSCenter';
 import SafeHealthPanel from './modules/safety/SafeHealthPanel';
 import NewGenMarket from './modules/market/NewGenMarket';
@@ -15,12 +16,19 @@ import ParentPortal from './modules/roles/ParentPortal';
 import TeacherMonitoring from './modules/roles/TeacherMonitoring';
 import SuperAdminConsole from './modules/roles/SuperAdminConsole';
 import CoinManagement from './modules/roles/CoinManagement';
+import UserManagement from './modules/roles/UserManagement';
+import StudentManagement from './modules/roles/StudentManagement';
+import ChangePassword from './modules/roles/ChangePassword';
+import ESP32SetupGuide from './modules/iot/ESP32SetupGuide';
 import { roleStatsData } from '../data/mockData.js';
 import { useApp } from '../context/AppContext';
 
 export default function DashboardRouter() {
   const { role, section, setSection, coins } = useApp();
   const isSuperAdmin = ['Direktor', 'Zavuch'].includes(role);
+  if (['Ustoz', 'Psixolog', 'Zavuch', 'Direktor'].includes(role) && section === 'ESP32 qurilmalarini boshqarish') {
+    return <DeviceManagement />;
+  }
   const statsList = isSuperAdmin
     ? roleStatsData.SuperAdmin
     : roleStatsData[role] || roleStatsData['OвЂquvchi'];
@@ -28,6 +36,10 @@ export default function DashboardRouter() {
   if (['Ustoz', 'Psixolog', 'Zavuch', 'Direktor'].includes(role) && section === 'EduCoin boshqaruvi') {
     return <CoinManagement />;
   }
+  if (isSuperAdmin && section === 'Foydalanuvchilar & Parollar') return <UserManagement />;
+  if (['Ustoz', 'Psixolog', 'Zavuch', 'Direktor'].includes(role) && section === 'O‘quvchilar bazasi') return <StudentManagement />;
+  if (['Ustoz', 'Psixolog', 'Zavuch', 'Direktor'].includes(role) && section === 'Parolni o‘zgartirish') return <ChangePassword />;
+  if (['Ustoz', 'Psixolog', 'Zavuch', 'Direktor'].includes(role) && section === 'ESP32-S3-CAM o‘rnatish') return <ESP32SetupGuide />;
 
   const renderMetricGrid = () => (
     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">

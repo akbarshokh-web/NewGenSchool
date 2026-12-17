@@ -1,29 +1,10 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import Sticker from '../../common/Sticker';
 import { Send, Bot, User, HelpCircle } from 'lucide-react';
 import LottieBadge from '../../common/LottieBadge';
 import { aiBrainAnimation } from '../../../data/lottieAnimations.js';
 import { useApp } from '../../../context/AppContext';
-
-function buildSocraticReply(question, stepCount) {
-  const q = question.toLowerCase();
-  if (q.includes('pifagor') || q.includes('uchburchak') || q.includes('geometriya')) {
-    return "Ajoyib savol! Tayyor formulani yozishdan oldin tasavvur qiling: toвЂgвЂri burchakli uchburchakning qaysi tomoni eng uzun boвЂladi va nima uchun uning kvadrati qolgan ikki tomon kvadratlari yigвЂindisiga bogвЂliq deb oвЂylaysiz?";
-  }
-  if (q.includes('tenglama') || q.includes('x') || q.includes('algebra') || q.includes('kvadrat')) {
-    return "Keling, birgalikda tahlil qilaylik: bu tenglamada nomaвЂ™lum qiymatni yolgвЂiz qoldirish uchun avval qaysi amalni bajarish mantiqan toвЂgвЂri boвЂladi? OвЂz fikringizni ayting.";
-  }
-  if (q.includes('fizika') || q.includes('tezlik') || q.includes('kuch') || q.includes('nyuton')) {
-    return "Qiziq holat! Agar jismga tashqi kuch taвЂ™sir qilmasa, uning harakati qanday kechadi deb oвЂylaysiz? Kundalik hayotdan bitta misol keltira olasizmi?";
-  }
-  if (q.includes('algoritm') || q.includes('dastur') || q.includes('kod') || q.includes('rekursiya')) {
-    return "ZoвЂr yoвЂnalish! Agar murakkab vazifani oвЂzidan kichikroq aynan shunday vazifalarga boвЂlsak, jarayon cheksiz davom etmasligi uchun qanday shart (toвЂxtash nuqtasi) qoвЂyishimiz kerak?";
-  }
-  if (stepCount > 1) {
-    return `Fikrlashingiz toвЂgвЂri yoвЂlda! Endi keyingi qadam: siz aytgan вЂњ${question}вЂќ xulosasini amaliy misolda tekshirib koвЂrsak, qanday natija chiqadi?`;
-  }
-  return `Juda qiziq masala! Tayyor javobni aytishdan koвЂra, keling birga kashf qilamiz: вЂњ${question}вЂќ mavzusida sizga hozir qaysi boshlangвЂich maвЂ™lumotlar aniq maвЂ™lum va birinchi qadamda nimani taqqoslab koвЂrishimiz kerak?`;
-}
+import { StudyAIAPI } from '../../../api/api.js';
 
 export default function SocratesAI() {
   const { notify } = useApp();
@@ -42,19 +23,21 @@ export default function SocratesAI() {
     "Rekursiya algoritmi nima?"
   ];
 
-  const sendQuestion = (textToAsk) => {
+  const sendQuestion = async (textToAsk) => {
     if (!textToAsk.trim()) return;
     const userText = textToAsk.trim();
-    const stepCount = messages.filter((m) => m.sender === 'user').length + 1;
 
     setInput('');
     setMessages((prev) => [...prev, { sender: 'user', text: userText }]);
     setIsTyping(true);
 
-    setTimeout(() => {
-      setIsTyping(false);
-      setMessages((prev) => [...prev, { sender: 'ai', text: buildSocraticReply(userText, stepCount) }]);
-    }, 550);
+    try {
+      const result = await StudyAIAPI.askSocrates(userText);
+      if (!result?.answer) throw new Error('Gemini javob qaytarmadi.');
+      setMessages((prev) => [...prev, { sender: 'ai', text: result.answer }]);
+    } catch (error) {
+      setMessages((prev) => [...prev, { sender: 'ai', text: error.message || 'Gemini bilan aloqa amalga oshmadi.' }]);
+    } finally { setIsTyping(false); }
   };
 
   const handleSend = (e) => {

@@ -12,7 +12,6 @@ import {
   Lock,
   ChevronRight
 } from 'lucide-react';
-import { userProfiles } from '../../data/mockData.js';
 
 export default function RoleSelector({ onSelectRole, onSelectStaffSubRole }) {
   const [showStaffPicker, setShowStaffPicker] = useState(false);
@@ -21,8 +20,8 @@ export default function RoleSelector({ onSelectRole, onSelectStaffSubRole }) {
     {
       id: 'OвЂquvchi',
       title: "OвЂquvchi",
-      desc: "Ali Valiyev В· 9-A sinf oвЂquvchisi",
-      details: "Darslar, AI Sokrat, Al-Xorazmiy, NewGen Market, Eco-Tree va SOS tizimi",
+      desc: "Maktab bazasidagi faol o‘quvchi hisobi",
+      details: "Davomat va o‘quvchi bo‘limlariga haqiqiy login bilan kirish",
       icon: GraduationCap,
       tone: 'lavender',
       stickerText: 'OвЂQUVCHI KABINETI',
@@ -31,7 +30,7 @@ export default function RoleSelector({ onSelectRole, onSelectStaffSubRole }) {
     {
       id: 'Ota-ona',
       title: "Ota-ona",
-      desc: "Dilnoza Valiyeva В· Ota-ona nazorati",
+      desc: "Maktab bazasidagi ota-ona hisobi",
       details: "Farzand davomati, qomat salomatligi, EduCoin xaridlari va ustozlar bilan aloqa",
       icon: Heart,
       tone: 'mint',
@@ -53,32 +52,32 @@ export default function RoleSelector({ onSelectRole, onSelectStaffSubRole }) {
   const staffRoles = [
     {
       role: 'Ustoz',
-      name: userProfiles['Ustoz'].name,
-      sub: "Informatika va AI oвЂqituvchisi",
+      name: 'Ustoz',
+      sub: "Maktab jamoasi bergan faol hisob bilan kiring",
       icon: BookOpen,
       tone: 'lavender',
       isAdmin: false
     },
     {
       role: 'Psixolog',
-      name: userProfiles['Psixolog'].name,
-      sub: "Bosh psixolog В· Anti-Bulling markazi",
+      name: 'Psixolog',
+      sub: "Maktab jamoasi bergan faol hisob bilan kiring",
       icon: ShieldAlert,
       tone: 'pink',
       isAdmin: false
     },
     {
       role: 'Zavuch',
-      name: userProfiles['Zavuch'].name,
-      sub: "OвЂquv ishlari boвЂyicha direktor oвЂrinbosari",
+      name: 'Zavuch',
+      sub: "Maktab jamoasi bergan faol hisob bilan kiring",
       icon: Crown,
       tone: 'yellow',
       isAdmin: true
     },
     {
       role: 'Direktor',
-      name: userProfiles['Direktor'].name,
-      sub: "Maktab bosh direktori & Ekotizim rahbari",
+      name: 'Direktor',
+      sub: "Maktab jamoasi bergan faol hisob bilan kiring",
       icon: Crown,
       tone: 'lavender',
       isAdmin: true

@@ -8,30 +8,57 @@ import {
   EyeOff,
   ArrowRight,
   ShieldCheck,
-  Sparkles
 } from 'lucide-react';
-import { userProfiles } from '../../data/mockData.js';
+import { AuthAPI, AdminAPI } from '../../api/api.js';
+
+const serverRoles = { 'OвЂquvchi': 'student', 'Ota-ona': 'parent', Ustoz: 'teacher', Psixolog: 'psychologist', Zavuch: 'zavuch', Direktor: 'director' };
 
 export default function LoginModal({
   role,
   onClose,
   onSuccess
 }) {
-  const profile = userProfiles[role] || userProfiles['OвЂquvchi'];
-
-  const [login, setLogin] = useState(profile.login || '');
-  const [password, setPassword] = useState('newgen2026');
+  const [login, setLogin] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [mustChangePassword, setMustChangePassword] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);
-
-    setTimeout(() => {
-      setIsLoading(false);
-      onSuccess(role);
-    }, 400);
+    setError('');
+    try {
+      if (mustChangePassword) {
+        if (newPassword.length < 12) throw new Error('Yangi parol kamida 12 belgidan iborat bo‘lsin.');
+        if (newPassword !== confirmPassword) throw new Error('Yangi parollar bir xil emas.');
+        const changed = await AdminAPI.changeMyPassword(password, newPassword);
+        if (!changed?.ok) throw new Error('Parol yangilanmadi. Yana urinib ko‘ring.');
+        const user = { ...JSON.parse(localStorage.getItem('newgen_user') || '{}'), mustChangePassword: false };
+        localStorage.setItem('newgen_user', JSON.stringify(user));
+        onSuccess(role, user);
+        return;
+      }
+      const result = await AuthAPI.login({ username: login, password });
+      if (result.user.role !== serverRoles[role]) throw new Error('Bu login tanlangan rolga mos emas.');
+      localStorage.setItem('newgen_token', result.token);
+      localStorage.setItem('newgen_user', JSON.stringify(result.user));
+      if (result.user.mustChangePassword) {
+        setMustChangePassword(true);
+        return;
+      }
+      onSuccess(role, result.user);
+    } catch (requestError) {
+      setError(requestError instanceof TypeError
+        ? 'Backendga ulanib bo‘lmadi. Backendni ishga tushiring, VITE_API_URL va FRONTEND_URLS manzillarini tekshiring.'
+        : requestError.status === 401
+          ? 'Login yoki parol mos kelmadi. Maktab bazasidagi faol hisob ma’lumotlarini kiriting; namuna profillari ishlamaydi.'
+        : requestError.message || 'Login yoki parolni tekshiring. Faqat maktab bazasiga qo‘shilgan faol hisoblar kira oladi.');
+    }
+    finally { setIsLoading(false); }
   };
 
   const isSuperAdmin = ['Direktor', 'Zavuch'].includes(role);
@@ -66,13 +93,13 @@ export default function LoginModal({
             </div>
           </div>
           <p className="text-xs text-slate-500 font-medium">
-            Xush kelibsiz, <b>{profile.name}</b>. Ekotizimga kirish uchun tizim parolini tasdiqlang.
+            {mustChangePassword ? 'Bu vaqtinchalik parol. Davom etish uchun yangi parol belgilang.' : 'Maktab bazasiga qo‘shilgan hisob login va parolini kiriting. Namuna profillari bilan kirib bo‘lmaydi.'}
           </p>
         </div>
 
         {/* Forma */}
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
+          {!mustChangePassword && <div>
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
               Foydalanuvchi logini
             </label>
@@ -89,11 +116,11 @@ export default function LoginModal({
                 placeholder="Loginni kiriting"
               />
             </div>
-          </div>
+          </div>}
 
           <div>
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
-              Maxfiy parol
+              {mustChangePassword ? 'Boshlang‘ich parol' : 'Maxfiy parol'}
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
@@ -117,29 +144,24 @@ export default function LoginModal({
             </div>
           </div>
 
+          {mustChangePassword && <>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">Yangi parol (kamida 12 belgi)<input type="password" required minLength={12} autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="mt-1 w-full rounded-xl border-2 border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800" /></label>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">Yangi parolni tasdiqlang<input type="password" required minLength={12} autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="mt-1 w-full rounded-xl border-2 border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800" /></label>
+          </>}
+
           <div className="pt-2">
             <button
               type="submit"
               disabled={isLoading}
               className="w-full py-3 px-4 bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-sm rounded-xl shadow-[3px_4px_0px_#4c1d95] hover:shadow-[1px_2px_0px_#4c1d95] hover:translate-y-0.5 transition-all flex items-center justify-center gap-2"
             >
-              <span>{isLoading ? 'Tekshirilmoqda...' : 'Kabinetga kirish'}</span>
+              <span>{isLoading ? 'Tekshirilmoqda...' : mustChangePassword ? 'Yangi parolni saqlash' : 'Kabinetga kirish'}</span>
               <ArrowRight size={16} className="stroke-[2.5]" />
             </button>
           </div>
         </form>
 
-        <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-400 font-medium">
-          <span>Demo rejim faol</span>
-          <button
-            type="button"
-            onClick={() => onSuccess(role)}
-            className="font-bold text-purple-600 hover:underline flex items-center gap-1"
-          >
-            <span>Tezkor kirish (1-klik)</span>
-            <Sparkles size={12} />
-          </button>
-        </div>
+        {error && <p role="alert" className="mt-3 rounded-lg bg-rose-50 p-3 text-sm font-semibold text-rose-700 dark:bg-rose-950/40 dark:text-rose-200">{error}</p>}
       </div>
     </div>
   );
